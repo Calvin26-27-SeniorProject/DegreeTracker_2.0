@@ -7,6 +7,7 @@ import { readXlsxRows } from './xlsx.js';
 import { KNOWN_COURSE_CATEGORIES } from './catalog-courses.js';
 import { renderApp, renderPrograms, renderDashboard, isMinor, catalogLabel } from './app-render.js';
 import { buildTestCase, formatTestCase } from './test-case.js';
+import { playEntrance, initTilt, initCardMotion, bounceBadge, withSkeleton } from './motion.js';
 import catalog25 from '../catalog/catalog-categories-25.json';
 import catalog24 from '../catalog/catalog-categories-24.json';
 import schedule from '../schedule/sections.json';
@@ -69,6 +70,8 @@ function setView(view) {
   document.body.dataset.view = view;
   window.scrollTo(0, 0);
   if (view === 'results') highlightToc();
+  // While the skeleton shows, the entrance waits for the real page.
+  if (!document.body.dataset.loading) playEntrance();
 }
 
 // "Show grades": off until the student turns it on. index.html hides every
@@ -81,7 +84,8 @@ function setGradesShown(on) {
 // Page 2's tabs, in order. Each tab button (#tab-<name>) controls one panel;
 // index.html's CSS shows the panel for body[data-tab].
 const TABS = ['dashboard', 'core', 'major', 'minor'];
-function setTab(tab) {
+function setTab(tab, { animate = true } = {}) {
+  const changed = document.body.dataset.tab !== tab;
   document.body.dataset.tab = tab;
   for (const t of TABS) {
     const on = t === tab;
@@ -89,6 +93,7 @@ function setTab(tab) {
     $('tab-' + t).tabIndex = on ? 0 : -1;
   }
   if (tab === 'core') highlightToc();
+  if (animate && changed && document.body.dataset.view === 'results' && !document.body.dataset.loading) playEntrance();
 }
 
 function parseInput(text) {
@@ -216,10 +221,22 @@ function renderResults(catalog, analysis, projection) {
   highlightToc();
 }
 
-// After a file or paste reads: the Overview tab on page 2.
-function showResults() {
-  setTab('dashboard');
-  setView('results');
+// After a file or paste reads: the Overview tab on page 2. Page 2's skeleton
+// shows while `work` runs (at least briefly), then the real page comes in.
+// `work` returns whether there's something to show; if not, back to page 1,
+// where the status line says why.
+async function showResults(work = async () => true) {
+  const ok = await withSkeleton(async () => {
+    setView('results');
+    return work();
+  });
+  if (ok) {
+    setTab('dashboard', { animate: false });
+    playEntrance();
+  } else {
+    setView('upload');
+  }
+  return ok;
 }
 
 // Marks the contents entry for the section or requirement at the top of the
@@ -305,9 +322,9 @@ function init() {
     if (pasteRoute.open) input.focus();
   });
   pasteRoute.addEventListener('toggle', () => pasteButton.setAttribute('aria-expanded', String(pasteRoute.open)));
-  $('show-results').addEventListener('click', showResults);
+  $('show-results').addEventListener('click', () => showResults());
   // Browsing without courses: the catalog's requirements, on the Calvin Core tab.
-  $('browse-button').addEventListener('click', () => { setTab('core'); setView('results'); });
+  $('browse-button').addEventListener('click', () => { setTab('core', { animate: false }); setView('results'); });
   $('back-button').addEventListener('click', () => setView('upload'));
   $('grades-toggle').addEventListener('click', () => setGradesShown(document.body.dataset.grades !== 'on'));
   for (const t of TABS) $('tab-' + t).addEventListener('click', () => setTab(t));
@@ -333,11 +350,14 @@ function init() {
     state.text = '';
     state.plannedCourses.clear();
     setStatus(`Reading ${file.name}…`, null);
-    state.file = await readExport(file);
-    // Let the same file be chosen again (e.g. after re-exporting).
-    fileInput.value = '';
-    // Read: on to the requirements. Not read: stay here, where the status says why.
-    if (update()) showResults();
+    bounceBadge();
+    // Read: on to the requirements. Not read: back here, where the status says why.
+    await showResults(async () => {
+      state.file = await readExport(file);
+      // Let the same file be chosen again (e.g. after re-exporting).
+      fileInput.value = '';
+      return Boolean(update());
+    });
   }
   fileInput.addEventListener('change', () => loadFile(fileInput.files[0]));
   // Dropping a file anywhere on the input card reads it instead of opening
@@ -377,13 +397,16 @@ function init() {
     state.plannedCourses.clear();
     state.openLists.clear();
     update();
-    setTab('core');
+    setTab('core', { animate: false });
     setGradesShown(false);
     setView('upload');
   }
   $('clear-button').addEventListener('click', clearInput);
   $('clear-results').addEventListener('click', clearInput);
+  initTilt();
+  initCardMotion($('results'));
   update();
+  playEntrance();
 }
 
 init();

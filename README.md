@@ -122,6 +122,21 @@ The overlap viewer is intentionally distributed as a separate tool from the core
 
 Run `npm run build` to regenerate `docs/overlap-view.js`.
 
+## Frameworks and tools
+
+No UI framework: the app, extension, and bookmarklet are plain JavaScript (ES modules), HTML, and CSS that use the DOM directly.
+
+| Used for | What |
+|---|---|
+| Language | JavaScript (ES modules), HTML, CSS |
+| Bundling | [esbuild](https://esbuild.github.io/): builds `docs/app.js`, `dist/extension.js`, and the bookmarklet bundles (`build.js`) |
+| Reading Workday .xlsx exports | [fflate](https://github.com/101arrowz/fflate) (unzips the workbook in the browser) and the browser's `DOMParser` (`src/xlsx.js`) |
+| Tests | Node's built-in test runner (`node:test`, `node:assert`) |
+| DOM in tests | [jsdom](https://github.com/jsdom/jsdom): renders the app and parses saved catalog HTML in Node |
+| Browser extension | WebExtension Manifest (`manifest.json`, Chrome, Edge, Firefox) |
+| Hosting | GitHub Pages (`docs/`) |
+| Local preview | Python's `http.server` |
+
 ## Files
 
 ```
