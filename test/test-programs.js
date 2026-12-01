@@ -12,7 +12,7 @@ import { JSDOM } from 'jsdom';
 import { readXlsxRows } from '../src/xlsx.js';
 import { parseProgressRows, parseProgress } from '../src/parse.js';
 import { programRequirements, analyze } from '../src/core.js';
-import { renderApp, renderPrograms, renderDashboard, programTabs, coreProgress, programProgress, isMinor } from '../src/app-render.js';
+import { renderApp, renderPrograms, renderDashboard, programTabs, coreProgress, programProgress, isMinor, listStartsOpen, LIST_OPEN_MAX } from '../src/app-render.js';
 import { KNOWN_COURSE_CATEGORIES } from '../src/catalog-courses.js';
 import { makeCourse } from './helpers.js';
 
@@ -304,30 +304,42 @@ describe('renderDashboard (Overview)', () => {
       assert.equal(major.querySelectorAll('.summary-chip').length, 20);
     });
 
-    it('opens every panel by default, and an arrow on the right folds one up', () => {
+    it('folds every panel by default, with a tally and what’s still needed, and an arrow on the right opens one', () => {
       const roots = pageRoots();
       const root = newRoot();
       const toggled = [];
       renderDashboard(root, { catalog, analysis, groups, blocks: blocksFrom(roots), onListToggle: (key, open) => toggled.push([key, open]) });
       const panels = [...root.querySelectorAll('.overview-block')];
-      assert.ok(panels.every(p => !p.classList.contains('is-collapsed')));
-      assert.ok(panels.every(p => p.querySelector('.overview-block-header > .req-collapse').getAttribute('aria-expanded') === 'true'));
+      assert.ok(panels.every(p => p.classList.contains('is-collapsed')));
+      assert.ok(panels.every(p => p.querySelector('.overview-block-header > .req-collapse').getAttribute('aria-expanded') === 'false'));
       assert.equal(panels[0].querySelector('.overview-block-header').lastElementChild.className, 'req-collapse');
-      panels[1].querySelector('.req-collapse').click();
-      assert.ok(panels[1].classList.contains('is-collapsed'));
-      assert.equal(panels[1].querySelector('.req-collapse').getAttribute('aria-expanded'), 'false');
-      assert.ok(!panels[0].classList.contains('is-collapsed'));
+      // The tally and the "Still needed" line come from the panel's own tiles.
+      for (const p of panels) {
+        const count = s => p.querySelectorAll(`.summary-status-group[data-status="${s}"] .summary-chip`).length;
+        const todo = count('todo');
+        if (todo) {
+          assert.match(p.querySelector('.overview-block-tally').textContent, new RegExp(`${todo} not satisfied`));
+          const first = p.querySelector('.summary-status-group[data-status="todo"] .chip-name').textContent;
+          assert.ok(p.querySelector('.overview-block-left').textContent.startsWith(`Still needed: ${first}`));
+        } else {
+          assert.equal(p.querySelector('.overview-block-left'), null);
+        }
+      }
       panels[1].querySelector('.req-collapse').click();
       assert.ok(!panels[1].classList.contains('is-collapsed'));
-      assert.deepEqual(toggled, [['overview:major:Computer Science, BCS', false], ['overview:major:Computer Science, BCS', true]]);
+      assert.equal(panels[1].querySelector('.req-collapse').getAttribute('aria-expanded'), 'true');
+      assert.ok(panels[0].classList.contains('is-collapsed'));
+      panels[1].querySelector('.req-collapse').click();
+      assert.ok(panels[1].classList.contains('is-collapsed'));
+      assert.deepEqual(toggled, [['overview:major:Computer Science, BCS', true], ['overview:major:Computer Science, BCS', false]]);
     });
 
-    it('keeps a folded panel folded when the page is drawn again', () => {
+    it('keeps an opened panel open when the page is drawn again', () => {
       const roots = pageRoots();
       const root = newRoot();
-      const openLists = new Map([['overview:core', false]]);
+      const openLists = new Map([['overview:core', true]]);
       renderDashboard(root, { catalog, analysis, groups, blocks: blocksFrom(roots), openLists });
-      assert.deepEqual([...root.querySelectorAll('.overview-block')].map(p => p.classList.contains('is-collapsed')), [true, false, false]);
+      assert.deepEqual([...root.querySelectorAll('.overview-block')].map(p => p.classList.contains('is-collapsed')), [false, true, true]);
     });
 
     it('lists no panels when there’s nothing to show', () => {
@@ -472,5 +484,40 @@ describe('Major and Minor summaries: Not satisfied, In progress, Satisfied', () 
     assert.ok(todo.classList.contains('is-collapsed'));
     assert.ok(!sectionsOf(summary).find(s => s.dataset.status === 'todo').classList.contains('is-collapsed'));
     assert.deepEqual(toggled, [['overview:major:CS:summary:major-0:todo', false]]);
+  });
+});
+
+describe('fewer screens: folded lists and columns sized to their chips', () => {
+  it('starts a Core course list open only when unmet and short; a folded one keeps every course and says what counts', () => {
+    const analysis = analyze(catalog.categories, [makeCourse('CORE 100', 2), makeCourse('HIST 152', 4)], { extraCourses: KNOWN_COURSE_CATEGORIES });
+    const root = newRoot();
+    renderApp(root, { catalog, analysis });
+    const cards = [...root.querySelectorAll('.req')].filter(c => c.querySelector(':scope > details.course-options'));
+    assert.ok(cards.length > 0);
+    for (const card of cards) {
+      const details = card.querySelector(':scope > details.course-options');
+      const n = details.querySelectorAll('.course-list > li.course').length;
+      const done = card.classList.contains('status-done');
+      assert.equal(details.open, listStartsOpen(n, done), card.id);
+      assert.ok(n > 0, 'folded or not, the courses are in the page');
+    }
+    const humanities = [...root.querySelectorAll('.req')].find(c => c.querySelector('.req-name').textContent === 'Humanities');
+    assert.equal(humanities.querySelector(':scope > details.course-options').open, false);
+    assert.match(humanities.querySelector('.req-taken').textContent, /HIST 152/);
+  });
+
+  it('listStartsOpen: unmet lists up to LIST_OPEN_MAX open, everything else folds', () => {
+    assert.equal(listStartsOpen(LIST_OPEN_MAX, false), true);
+    assert.equal(listStartsOpen(LIST_OPEN_MAX + 1, false), false);
+    assert.equal(listStartsOpen(2, true), false);
+  });
+
+  it('gives every summary column the same width (no per-column sizing in the page)', () => {
+    const analysis = analyze(catalog.categories, [makeCourse('CORE 100', 2)], { extraCourses: KNOWN_COURSE_CATEGORIES });
+    const root = newRoot();
+    renderApp(root, { catalog, analysis });
+    const status = root.querySelector('.summary .summary-status');
+    assert.ok(status.classList.contains('cols-3'));
+    assert.equal(status.getAttribute('style'), null, 'index.html sizes the columns equally');
   });
 });
