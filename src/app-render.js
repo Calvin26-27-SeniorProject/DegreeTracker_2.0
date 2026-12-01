@@ -183,6 +183,13 @@ function statusSections(h, chips, keyPrefix, openLists = new Map(), onListToggle
   }));
 }
 
+// A course list starts open only when the requirement isn't met yet and the
+// list is short; a long one (Humanities lists 78) starts folded, with the
+// courses that count shown above it ("Counted: ..."). Folding keeps every
+// course in the page, so nothing the catalog lists goes missing.
+export const LIST_OPEN_MAX = 8;
+export const listStartsOpen = (count, done) => !done && count <= LIST_OPEN_MAX;
+
 function statusInfo(r) {
   if (!r) return null;
   if (r.isExempt) return { cls: 'done', text: 'Exempt' };
@@ -445,7 +452,7 @@ export function renderApp(root, state) {
       notes.push('Read as: ' + cat.alternatives.map(alt => alt.join(' and ')).join(', or ') + '.');
     }
     const hasCourses = cat.courses?.length > 0;
-    const defaultOpen = analysis ? (r?.status !== 'complete' && !r?.isExempt) : cat.courses?.length <= 12;
+    const defaultOpen = listStartsOpen(cat.courses?.length || 0, analysis && (r?.status === 'complete' || r?.isExempt));
     const open = openLists.has(cat.slug) ? openLists.get(cat.slug) : defaultOpen;
     const activeHere = (r?.courseAnnotations || []).filter(a => (a.isTaken || a.isInProgress) && !isExtra(a));
     // The whole card collapses to its header (CSS hides the rest; the DOM stays the same).
@@ -887,14 +894,25 @@ export function renderDashboard(root, state) {
     }
     return copy;
   };
+  // Panels start folded: the tab already shows the same summary, so here each
+  // one says what's left in a line ("Still needed: ..."), and opens for the tiles.
+  const chipNames = (node, status) => [...node.querySelectorAll(`.summary-status-group[data-status="${status}"] .summary-chip .chip-name`)]
+    .map(e => e.textContent);
   const panel = ({ id, kind, title, node }) => {
     const key = `overview:${id}`;
-    const expanded = openLists.has(key) ? openLists.get(key) : true;
+    const expanded = openLists.has(key) ? openLists.get(key) : false;
+    const [done, progress, todo] = ['done', 'min', 'todo'].map(s => chipNames(node, s));
+    const tally = [done.length ? `${done.length} satisfied` : null, progress.length ? `${progress.length} in progress` : null,
+      todo.length ? `${todo.length} not satisfied` : null].filter(Boolean).join(' · ');
+    const SHOWN = 4;
     return h('section', { class: 'overview-block' + (expanded ? '' : ' is-collapsed'), dataset: { kind } },
       h('header', { class: 'overview-block-header' },
         h('h3', {}, title),
+        tally ? h('span', { class: 'overview-block-tally' }, tally) : null,
         h('span', { class: 'overview-block-kind' }, BLOCK_KIND_LABEL[kind]),
         collapseButton(h, title, expanded, key, onListToggle)),
+      todo.length ? h('p', { class: 'overview-block-left' }, h('strong', {}, 'Still needed: '),
+        todo.slice(0, SHOWN).join(', ') + (todo.length > SHOWN ? `, and ${todo.length - SHOWN} more` : '')) : null,
       h('div', { class: 'overview-block-body' }, copyOf(id, node)));
   };
   root.replaceChildren(
@@ -1036,8 +1054,10 @@ export function renderPrograms(root, state) {
     const note = parsed.kind === 'mentioned'
       ? h('p', { class: 'req-note' }, 'The courses this requirement names; see Workday for how they combine.') : null;
     if (parsed.kind === 'single' || parsed.kind === 'all') return [note, h('ul', { class: 'course-list' }, rows, extraRows)];
-    const open = openLists.has(id) ? openLists.get(id) : r.status !== 'Satisfied' || matched.length > 0;
-    return [note, h('details', { class: 'course-options', open: open || null, ontoggle: e => onListToggle?.(id, e.target.open) },
+    const open = openLists.has(id) ? openLists.get(id) : listStartsOpen(parsed.codes.length, r.status === 'Satisfied');
+    const counted = matched.filter(m => !/\d{3}L$/.test(m.code));
+    return [note, !open && counted.length ? h('p', { class: 'req-taken' }, 'Counted: ', counted.map((m, i) => [i ? ', ' : '', m.code])) : null,
+      h('details', { class: 'course-options', open: open || null, ontoggle: e => onListToggle?.(id, e.target.open) },
       h('summary', {}, `Course options (${parsed.codes.length})`),
       h('ol', { class: 'course-list' }, rows, extraRows))];
   }
@@ -1181,9 +1201,9 @@ export function renderPrograms(root, state) {
     const single = !listed && codes.length === 1;
     const cardKey = 'card:' + itemId;
     const expanded = cardState(cardKey);
-    // Like the Core page, a list opens until the requirement is met; it also
-    // stays open when it holds courses you took, so they show in green.
-    const open = openLists.has(itemId) ? openLists.get(itemId) : item.status !== 'done' || item.matched.length > 0;
+    // Like the Core page: a short list opens until the requirement is met; a
+    // folded one says which courses count above it.
+    const open = openLists.has(itemId) ? openLists.get(itemId) : listStartsOpen(codes.length, item.status === 'done');
     const rows = optionRows(program, courses, item, itemId);
     const counted = item.matched.filter(m => !m.lab);
     return h('article', { class: 'req status-' + cls + (expanded ? '' : ' is-collapsed'), id: itemId },

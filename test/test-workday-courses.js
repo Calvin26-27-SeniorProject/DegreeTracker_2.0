@@ -157,7 +157,8 @@ describe('Workday cards with course rows', () => {
       { text: 'Transfer Calculus - 06/01/2024', period: null, hours: 4 },
     ]])), 'MATH 161 or 162');
     assert.deepEqual(rows(c), [['MATH 161', false], 'Or', ['MATH 162', true], 'Also applied in Workday', [undefined, true]]);
-    assert.equal(c.querySelector('details').open, true, 'open: it holds a course you took');
+    assert.equal(c.querySelector('details').open, false, 'satisfied: starts folded');
+    assert.equal(c.querySelector('.req-taken').textContent, 'Counted: MATH 162', 'what counts shows above the folded list');
   });
 
   it('a satisfied list without courses you took starts closed', () => {

@@ -13,7 +13,7 @@ import { JSDOM } from 'jsdom';
 import { readXlsxRows } from '../src/xlsx.js';
 import { parseProgressRows } from '../src/parse.js';
 import { programRequirements, findProgram, checkProgram } from '../src/core.js';
-import { renderPrograms, renderDashboard } from '../src/app-render.js';
+import { renderPrograms, renderDashboard, LIST_OPEN_MAX } from '../src/app-render.js';
 import { courseIndex } from '../src/program-courses.js';
 import { readCheckedPrograms } from './program-files.js';
 
@@ -382,8 +382,9 @@ describe('the Major tab and Overview with a checked program', () => {
       const group = root.querySelector('#major-bcs-cs-electives');
       assert.ok(group.matches('.req.status-done'));
       assert.equal(group.querySelector('.status-pill').textContent, '10 of 10 hrs');
-      assert.equal(group.querySelector('details.course-options').open, true);
-      assert.equal(group.querySelectorAll('.course-list > li.course').length, 20);
+      assert.equal(group.querySelector('details.course-options').open, false, 'met and long: starts folded');
+      assert.equal(group.querySelector('.req-taken').textContent, 'Counted: CS 326, CS 336, CS 354');
+      assert.equal(group.querySelectorAll('.course-list > li.course').length, 20, 'folded, every option is still in the page');
       const active = [...group.querySelectorAll('li.course.is-active')];
       assert.deepEqual(active.map(li => li.querySelector('.course-code').textContent), ['CS 326', 'CS 336', 'CS 354']);
       assert.deepEqual(active.map(li => li.querySelector('.chip-taken').textContent),
@@ -428,9 +429,11 @@ describe('the Major tab and Overview with a checked program', () => {
       assert.equal(link.getAttribute('target'), '_blank');
     });
 
-    it('lists a closed group’s courses it holds only when it has taken ones, and keeps card state across renders', () => {
+    it('starts a long list folded even when unmet, lists a folded group’s courses it holds, and keeps list and card state across renders', () => {
       const empty = render([]);
-      assert.equal(empty.querySelector('#major-bcs-cs-electives details').open, true);
+      assert.equal(empty.querySelector('#major-bcs-cs-electives details').open, false, `more than ${LIST_OPEN_MAX} options`);
+      assert.equal(render([], { openLists: new Map([['major-bcs-cs-electives', true]]) })
+        .querySelector('#major-bcs-cs-electives details').open, true, 'opened stays open');
       const openLists = new Map([['major-bcs-cs-electives', false], ['card:major-bcs-cs-214', false]]);
       const root = render(completed, { openLists });
       assert.equal(root.querySelector('#major-bcs-cs-electives details').open, false);
