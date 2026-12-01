@@ -630,6 +630,159 @@
       .sk-spinner { border-color: var(--maroon); }
       .dash-card, .intro-card, .steps-card, .notice, .summary-chip, .program, .button, .icon-button { --lift: 0px !important; transform: none !important; }
     }
+
+    /* ---- Density: less empty space and scrolling ---- */
+    /* Summary columns: equal widths and equal heights, one chip per row, every
+       chip the same shape in every column, text kept clear of the edges. */
+    .summary-status, .summary-status.cols-4 { align-items: stretch; gap: 14px; }
+    .summary-status { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .summary-status.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    @media (max-width: 720px) { .summary-status, .summary-status.cols-4 { grid-template-columns: 1fr; } }
+    .summary-status-group { display: flex; flex-direction: column; padding: 14px; }
+    .summary-status-group.is-collapsed { align-self: start; }
+    .summary-status-header { min-height: 30px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+    .summary-status-header h3 { display: flex; align-items: center; gap: 8px; }
+    .summary-status-header h3::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 999px; background: var(--todo-line); }
+    .summary-status-group.status-done .summary-status-header h3::before { background: var(--done); }
+    .summary-status-group.status-min .summary-status-header h3::before { background: var(--min); }
+    .summary-status-group.status-optional .summary-status-header h3::before { background: var(--gold); }
+    .summary-status-group > .summary-chips { grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 12px; }
+    .summary-status-group > .summary-empty { margin: 12px 0 0; color: var(--muted); font-size: 13.5px; }
+    .summary-chip { min-height: 56px; justify-content: center; gap: 2px; padding: 9px 14px 9px 12px; }
+    .summary-chip .chip-name, .summary-chip .chip-value, .summary-chip .chip-room { overflow-wrap: anywhere; line-height: 1.35; }
+    .summary-chip .chip-name { font-size: 13.5px; font-weight: 600; }
+    .summary-chip .chip-value { font-size: 12.5px; font-weight: 600; }
+
+    /* Overview panels start folded, with a tally and what's still needed. */
+    .overview-blocks { gap: 10px; margin-top: 20px; }
+    .overview-block-tally { flex: none; font-size: 13px; color: var(--muted); }
+    .overview-block-left { margin: 0; padding: 8px 20px 12px; font-size: 13px; color: var(--muted); }
+    .overview-block-left strong { color: var(--ink); font-weight: 600; }
+    .overview-block:not(.is-collapsed) .overview-block-left { display: none; }
+    @media (max-width: 720px) { .overview-block-tally { display: none; } }
+
+    /* Tighter cards, sections, and course rows. */
+    .req { margin-top: 10px; padding: 12px 16px; }
+    .req-collapse { top: 9px; }
+    .req-section { margin-top: 26px; }
+    .req-section > .catalog-wording { margin: 6px 0 8px; }
+    .catalog-wording { margin-top: 6px; font-size: 13.5px; line-height: 1.45; }
+    .sentence { padding: 1px 0 1px 10px; }
+    .req-note, .req-hours, .req-taken, .req-source { margin-top: 6px; }
+    .course-options { margin-top: 8px; }
+    .course { padding: 4px 10px; }
+    .course-heading { padding: 6px 10px 2px; }
+    .summary, .callout, .transcript { margin-top: 14px; padding: 16px 18px; }
+    .programs-intro { margin-top: 14px; padding: 14px 18px; }
+    .dash-grid { gap: 12px; margin-top: 14px; }
+    .dash-card { padding: 14px 14px 12px; }
+
+    /* ==== Friendly theme: warmer, calmer, one clear reading order ====
+       Fewer borders (cards sit on soft shadows), sentence-case headings instead of
+       small uppercase labels, fine print kept but quieter, and every card read top
+       to bottom: name and status, what it means for you, then details. */
+    :root {
+      --bg: #f7f5f2;           /* warm paper instead of cool slate */
+      --surface-2: #f2efeb;
+      --line: #e7e2dc;
+      --ink: #1f1d1b;
+      --muted: #6b645c;
+      --radius: 16px;
+      --shadow: 0 1px 2px rgba(60, 40, 20, 0.05), 0 6px 18px -8px rgba(60, 40, 20, 0.14);
+      --shadow-lift: 0 2px 4px rgba(60, 40, 20, 0.06), 0 16px 32px -12px rgba(60, 40, 20, 0.22);
+    }
+    body {
+      font-size: 15.5px; line-height: 1.6;
+      background:
+        radial-gradient(1000px 500px at 0% -10%, rgba(138, 21, 56, 0.06), transparent 60%),
+        radial-gradient(800px 480px at 100% 0%, rgba(234, 170, 0, 0.08), transparent 55%),
+        var(--bg);
+    }
+    h1, h2, h3 { letter-spacing: -0.01em; }
+
+    /* Cards: no outline, soft shadow, roomy corners. */
+    .intro-card, .input-card, .steps-card, .results-bar, .summary, .callout, .transcript, .req, .program,
+    .dash-card, .overview-block, .programs-intro, .sk-bar, .sk-card, .sk-block { border-color: transparent; }
+    .input-card { border: 2px dashed #dcd5cc; }
+    .req, .summary, .callout, .transcript, .program, .overview-block, .dash-card { border-radius: 18px; }
+
+    /* Results header: a greeting, not a form step. */
+    .results-bar { flex-direction: column; align-items: flex-start; gap: 2px; margin-top: 24px; padding: 0 4px; background: transparent; box-shadow: none; }
+    .results-step { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; text-transform: none; color: var(--ink); }
+    .results-bar .status { flex: none; font-size: 14px; }
+    .results-bar .status-ok { color: var(--muted); }
+
+    /* Tabs: a clean underline bar. */
+    .view-tabs { gap: 2px; margin-top: 16px; padding: 0 4px; width: 100%; border: 0; border-bottom: 1px solid var(--line); border-radius: 0;
+      background: rgba(247, 245, 242, 0.88); box-shadow: none; }
+    .view-tab { position: relative; padding: 10px 14px 12px; border-radius: 0; font-size: 15px; }
+    .view-tab:hover { background: transparent; color: var(--ink); }
+    .view-tab[aria-selected="true"] { background: transparent; color: var(--maroon); box-shadow: none; }
+    .view-tab[aria-selected="true"]::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--maroon); }
+
+    /* Section and panel headings: sentence case, readable size. */
+    .req-section { margin-top: 34px; }
+    .req-section-title { font-size: 21px !important; font-weight: 800; letter-spacing: -0.01em; text-transform: none; color: var(--ink); border-bottom: 0; padding-bottom: 0; }
+    .req-section-title::after { content: ""; display: block; width: 36px; height: 3px; margin-top: 6px; border-radius: 3px; background: var(--gold); }
+    .program-section, .toc-section, .toc-title, .eyebrow, .notice-label, .course-connector, th,
+    .overview-block-kind, .whatif-chip-kind, .summary-group h3 { letter-spacing: 0.01em; text-transform: none; }
+    .overview-block-kind { font-weight: 600; font-size: 12.5px; padding: 1px 9px; border-radius: 999px; background: var(--surface-2); }
+    .eyebrow { font-size: 12px; }
+
+    /* Overview: the intro reads as a heading, not a box. */
+    .programs-intro { padding: 4px 4px 0; background: transparent; box-shadow: none; }
+    .programs-intro h2 { font-size: 20px; }
+    .programs-intro p { color: var(--muted); max-width: 70ch; }
+    /* Area cards: ring on the left, the numbers beside it, fine print last. */
+    .dash-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+    .dash-card { display: grid; grid-template-columns: 112px minmax(0, 1fr); grid-template-areas: "ring title" "ring count" "ring sub" "ring source" "ring open";
+      align-content: center; align-items: start; column-gap: 18px; row-gap: 2px; padding: 18px 20px; text-align: left; }
+    .dash-card > h3 { grid-area: title; margin: 0 0 2px; font-size: 17px; }
+    .dash-card > .donut { grid-area: ring; width: 112px; height: 112px; align-self: center; }
+    .dash-card > .dash-count { grid-area: count; margin: 0; font-size: 15px; }
+    .dash-card > .dash-sub { grid-area: sub; margin: 0; }
+    .dash-card > .dash-source { grid-area: source; margin: 6px 0 0; font-size: 12px; line-height: 1.45; }
+    .dash-card > .dash-open { grid-area: open; justify-self: start; margin-top: 8px; font-size: 14px; }
+    .dash-card.is-overall { border-top: 0; background: linear-gradient(135deg, #fff 55%, #fbf1f4); }
+    .dash-card.is-empty { display: flex; }
+    .overview-block-header { background: transparent; padding: 14px 16px 12px 20px; }
+    .overview-block-left { padding: 0 20px 14px; }
+
+    /* Requirement cards: name and status first, then what it means, then details. */
+    .req { padding: 16px 20px 14px; }
+    .req.status-done, .req.status-min, .req.status-todo { border-left-width: 0; }
+    .req::before { content: ""; position: absolute; left: 0; top: 18px; bottom: 18px; width: 4px; border-radius: 0 4px 4px 0; background: var(--todo-line); }
+    .req.status-done::before { background: var(--done); }
+    .req.status-min::before { background: var(--min); }
+    .req.is-tag::before { background: var(--overlap); }
+    .req-name { font-size: 17px; font-weight: 700; }
+    .status-pill { font-size: 12.5px; padding: 3px 11px; }
+    /* What it means for you: the plain sentence stands out. */
+    .req-hours, .req-taken { color: var(--ink); font-size: 14.5px; }
+    .req-taken { font-weight: 600; color: var(--done); }
+    /* The catalog's own words: a quiet quoted block. */
+    .req > .catalog-wording { margin-top: 10px; padding: 8px 12px; border-radius: 12px; background: var(--surface-2); color: #4a443e; }
+    .req > .catalog-wording .sentence { border-left: 0; padding-left: 0; }
+    /* Details last: the course list toggle and the catalog link on one quiet line. */
+    .course-options > summary { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: var(--maroon-bg); color: var(--maroon); font-size: 13.5px; list-style: none; }
+    .course-options > summary::-webkit-details-marker { display: none; }
+    .course-options > summary::before { content: "▸"; transition: transform 0.2s; }
+    .course-options[open] > summary::before { transform: rotate(90deg); }
+    .course-options > summary:hover { background: #f6e2e9; }
+    .req-source { font-size: 12.5px; }
+    .req-source a { color: var(--muted); }
+    .course-list { border-color: var(--line); border-radius: 12px; background: var(--surface); }
+
+    /* Summary chips: softer tiles. */
+    .summary-status-group { background: var(--surface-2); border-color: transparent; border-radius: 14px; }
+    .summary-chip { border-color: transparent; border-left-width: 4px; border-left-style: solid; box-shadow: 0 1px 2px rgba(60, 40, 20, 0.06); }
+    .summary-chip.status-done { border-left-color: var(--done); }
+    .summary-chip.status-min { border-left-color: var(--min); }
+    .summary-chip.status-todo { border-left-color: var(--todo-line); }
+
+    /* Header: calmer. */
+    .topbar { border-top-width: 3px; border-bottom-width: 2px; }
+    .unofficial { font-size: 11.5px; }
   </style>
 </head>
 <body data-view="upload" data-tab="core">
@@ -661,7 +814,7 @@
   <div class="wrap upload-view" id="upload-view">
     <div class="upload-main">
       <section class="intro-card" aria-labelledby="intro-heading">
-        <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Step 1 of 2: Add your courses</p>
+        <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Step 1 of 2 · Add your courses</p>
         <h2 id="intro-heading">Upload Workday Academic Progress</h2>
         <p class="intro-lead">See which Calvin Core requirements your courses meet, and what’s left, in the <span data-catalog-year></span> catalog.</p>
         <div class="privacy-note">
@@ -762,7 +915,7 @@
       <div class="sk-block" aria-hidden="true"><span class="sk sk-line is-title"></span><span class="sk sk-line"></span><span class="sk sk-line is-short"></span></div>
     </div>
     <div class="results-bar">
-      <p class="results-step">Step 2 of 2: Your requirements</p>
+      <h2 class="results-step">Here’s where you stand</h2>
       <p id="results-status" class="status"></p>
     </div>
 

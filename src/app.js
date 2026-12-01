@@ -141,6 +141,9 @@ function setTab(tab, { animate = true } = {}) {
     $('tab-' + t).tabIndex = on ? 0 : -1;
     if (!FIXED_TABS.includes(t) && !END_TABS.includes(t)) $(t).hidden = !on;
   }
+  // A different tab starts at the top of the page. Links that open a tab at a
+  // requirement scroll to it after this.
+  if (changed && document.body.dataset.view === 'results') window.scrollTo(0, 0);
   if (tab === 'core') highlightToc();
   if (animate && changed && document.body.dataset.view === 'results' && !document.body.dataset.loading) playEntrance();
 }
