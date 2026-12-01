@@ -1372,7 +1372,9 @@ export function renderWhatIf(root, state) {
   const panel = (x, i) => {
     const name = label(x);
     const key = `whatif:${x.key}`;
-    const expanded = openLists.has(key) ? openLists.get(key) : true;
+    // Your own programs start folded (their tabs show them already); one you
+    // added starts open, since that's what you came to see.
+    const expanded = openLists.has(key) ? openLists.get(key) : x.source === 'added';
     const p = progressOf(x);
     const ring = donut(doc, p, name);
     ring.setAttribute('width', 48);

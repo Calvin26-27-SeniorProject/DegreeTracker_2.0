@@ -145,6 +145,14 @@ function setTab(tab, { animate = true } = {}) {
   if (animate && changed && document.body.dataset.view === 'results' && !document.body.dataset.loading) playEntrance();
 }
 
+// A tab picked from the tab bar (click or arrow key): a different tab starts at
+// the top of the page, since the sticky tab bar stays in view while scrolled.
+function openTab(tab) {
+  const changed = document.body.dataset.tab !== tab;
+  setTab(tab);
+  if (changed) window.scrollTo(0, 0);
+}
+
 // One tab button and one panel per Major / Minor tab, after Calvin Core's.
 function syncProgramTabs(tabs) {
   if (programTabIds().join(' ') !== tabs.map(t => t.id).join(' ')) {
@@ -158,7 +166,7 @@ function syncProgramTabs(tabs) {
       button.setAttribute('aria-selected', 'false');
       button.setAttribute('aria-controls', t.id);
       button.dataset.tab = t.id;
-      button.addEventListener('click', () => setTab(t.id));
+      button.addEventListener('click', () => openTab(t.id));
       tablist.insertBefore(button, $('tab-' + END_TABS[0]));
       const panel = document.createElement('section');
       Object.assign(panel, { id: t.id, className: 'tab-panel programs', hidden: true });
@@ -586,7 +594,7 @@ function init() {
   $('browse-button').addEventListener('click', () => { setTab('core', { animate: false }); setView('results'); });
   $('back-button').addEventListener('click', () => setView('upload'));
   $('grades-toggle').addEventListener('click', () => setGradesShown(document.body.dataset.grades !== 'on'));
-  for (const t of [...FIXED_TABS, ...END_TABS]) $('tab-' + t).addEventListener('click', () => setTab(t));
+  for (const t of [...FIXED_TABS, ...END_TABS]) $('tab-' + t).addEventListener('click', () => openTab(t));
   // The Overview cards' "See requirements" links open their tab; a tile in its
   // blocks opens the tab it came from, at that requirement.
   $('dashboard').addEventListener('click', e => {
@@ -659,7 +667,7 @@ function init() {
     if (!step) return;
     e.preventDefault();
     const next = TABS[(TABS.indexOf(document.body.dataset.tab) + step + TABS.length) % TABS.length];
-    setTab(next);
+    openTab(next);
     $('tab-' + next).focus();
   });
 

@@ -194,15 +194,22 @@ describe('renderWhatIf', () => {
     for (const a of root.querySelectorAll('.summary-chip')) assert.ok(root.querySelector(a.getAttribute('href')), a.getAttribute('href'));
   });
 
+  it('starts your own programs folded and an added one open', () => {
+    const root = draw();
+    const folded = [...root.querySelectorAll('.whatif-program')].map(p => [p.dataset.source, p.classList.contains('is-collapsed')]);
+    assert.ok(folded.some(([source]) => source === 'current') && folded.some(([source]) => source === 'added'));
+    for (const [source, collapsed] of folded) assert.equal(collapsed, source === 'current', source);
+  });
+
   it('folds a program by clicking anywhere on its header, not only the arrow', () => {
     const toggled = [];
     const root = draw({ onListToggle: (k, open) => toggled.push([k, open]) });
     const panel = root.querySelector('.whatif-program');
     panel.querySelector('.overview-block-header h3').click();
-    assert.ok(panel.classList.contains('is-collapsed'));
-    panel.querySelector('.overview-block-header').click();
     assert.ok(!panel.classList.contains('is-collapsed'));
-    assert.deepEqual(toggled, [['whatif:current:0', false], ['whatif:current:0', true]]);
+    panel.querySelector('.overview-block-header').click();
+    assert.ok(panel.classList.contains('is-collapsed'));
+    assert.deepEqual(toggled, [['whatif:current:0', true], ['whatif:current:0', false]]);
     const column = [...panel.querySelectorAll('.summary-status-group')].find(s => s.querySelector('.req-collapse') && !s.classList.contains('is-collapsed'));
     column.querySelector('.summary-status-header h3').click();
     assert.ok(column.classList.contains('is-collapsed'), 'a summary column folds from its header too');
