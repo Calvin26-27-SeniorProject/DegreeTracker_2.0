@@ -141,11 +141,45 @@ function setTab(tab, { animate = true } = {}) {
     $('tab-' + t).tabIndex = on ? 0 : -1;
     if (!FIXED_TABS.includes(t) && !END_TABS.includes(t)) $(t).hidden = !on;
   }
+  setPageTitle();
   // A different tab starts at the top of the page. Links that open a tab at a
   // requirement scroll to it after this.
   if (changed && document.body.dataset.view === 'results') window.scrollTo(0, 0);
   if (tab === 'core') highlightToc();
   if (animate && changed && document.body.dataset.view === 'results' && !document.body.dataset.loading) playEntrance();
+}
+
+// The page title above the content names the selected tab: a program's tab
+// shows its full name (its button may say only "Major 1").
+function setPageTitle() {
+  const button = $('tab-' + document.body.dataset.tab);
+  if (button) $('page-title').textContent = button.title || button.textContent;
+}
+
+// The sidebar's overall progress: the Overview's "All requirements" ring and
+// count, copied. Hidden when there's no record (browsing the catalog).
+function updateSideProgress() {
+  const box = $('side-progress');
+  const overall = $('dashboard').querySelector('.dash-card.is-overall');
+  const donut = overall?.querySelector('.donut');
+  if (!donut) { box.hidden = true; box.replaceChildren(); return; }
+  const ring = donut.cloneNode(true);
+  ring.setAttribute('width', 64);
+  ring.setAttribute('height', 64);
+  const countText = overall.querySelector('.dash-count')?.textContent || '';
+  // The percentage from the count, not the copied text: the Overview's ring
+  // may be mid count-up (motion.js) when it's copied.
+  const m = /^(\d+) of (\d+)/.exec(countText);
+  const value = ring.querySelector('.donut-value');
+  if (m && value) value.textContent = Number(m[2]) ? `${Math.round((100 * Number(m[1])) / Number(m[2]))}%` : '—';
+  const label = document.createElement('p');
+  label.className = 'side-progress-label';
+  label.textContent = 'Overall';
+  const count = document.createElement('p');
+  count.className = 'side-progress-count';
+  count.textContent = countText;
+  box.replaceChildren(ring, label, count);
+  box.hidden = false;
 }
 
 // One tab button and one panel per Major / Minor tab, after Calvin Core's.
@@ -179,6 +213,7 @@ function syncProgramTabs(tabs) {
     button.textContent = t.label;
     if (t.title !== t.label) button.title = t.title; else button.removeAttribute('title');
   }
+  setPageTitle();
 }
 
 function parseInput(text) {
@@ -255,6 +290,7 @@ function update() {
       + 'Please report this, with the file or text you used if you can share it.', 'error');
   }
   renderResults(catalog, analysis, projection);
+  updateSideProgress();
   $('show-results').hidden = !analysis;
   const backLabel = analysis ? 'Upload a different file' : 'Back to upload';
   $('back-button').setAttribute('aria-label', backLabel);
@@ -656,9 +692,10 @@ function init() {
     }
     target.scrollIntoView();
   });
-  // Arrow keys move between tabs (WAI-ARIA tabs pattern).
+  // Arrow keys move between tabs (WAI-ARIA tabs pattern): up/down in the
+  // sidebar, left/right in the phone's bottom bar.
   document.querySelector('.view-tabs').addEventListener('keydown', e => {
-    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
     if (!step) return;
     e.preventDefault();
     const next = TABS[(TABS.indexOf(document.body.dataset.tab) + step + TABS.length) % TABS.length];

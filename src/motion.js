@@ -10,8 +10,9 @@ const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)
 export const SKELETON_MIN_MS = 700;
 
 // Cards that fade and rise in one after another when a page or tab appears.
-const STAGGER = ['.results-bar', '.view-tabs', '.dash-card', '.summary', '.callout', '.req-section-title', '.req',
-  '.programs-intro', '.program', '.transcript', '.intro-card', '.input-card', '.notice', '.steps-card'].join(', ');
+const STAGGER = ['.results-bar', '.dash-card', '.summary', '.callout', '.req-section-title', '.req',
+  '.programs-intro', '.overview-block', '.whatif-bar', '.whatif-metric', '.transcript',
+  '.intro-card', '.input-card', '.step', '.notice'].join(', ');
 // Only the first few get their own delay; the rest come in with the last one.
 const STAGGER_CAP = 10;
 const STAGGER_STEP_MS = 45;
@@ -59,9 +60,9 @@ function countUp(root) {
   }
 }
 
-// Cards lean slightly toward the pointer, with a soft highlight where it is.
-// Mouse and pen only; touch screens and reduced motion get the static look.
-const TILT = '.dash-card, .intro-card, .steps-card, .notice, .summary-chip';
+// The Overview's cards lean slightly toward the pointer. Mouse and pen only;
+// touch screens and reduced motion get the static look.
+const TILT = '.dash-card';
 const MAX_TILT_DEG = 4;
 
 export function initTilt() {
@@ -81,7 +82,7 @@ export function initTilt() {
     const x = (e.clientX - box.left) / box.width;
     const y = (e.clientY - box.top) / box.height;
     // Small chips tilt less than big cards.
-    const max = el.matches('.summary-chip') ? MAX_TILT_DEG / 2 : MAX_TILT_DEG;
+    const max = MAX_TILT_DEG;
     el.classList.add('is-tilting');
     el.style.setProperty('--ry', `${((x - 0.5) * 2 * max).toFixed(2)}deg`);
     el.style.setProperty('--rx', `${((0.5 - y) * 2 * max).toFixed(2)}deg`);
