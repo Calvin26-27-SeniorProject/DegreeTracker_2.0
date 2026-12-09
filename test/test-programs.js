@@ -135,9 +135,9 @@ describe('progress counts', () => {
       renderApp(root, { catalog, analysis });
       const p = coreProgress(catalog, analysis);
       assert.equal(root.querySelector('.summary h2').textContent, `${p.done} of ${p.total} requirements met`);
-      // The three columns hold the same requirements (K&U as one): satisfied, in progress, not satisfied.
+      // The three groups hold the same requirements (K&U as one): not satisfied, in progress, satisfied.
       const counts = [...root.querySelectorAll('.summary .summary-status-group')].map(c => c.querySelectorAll('.summary-chip').length);
-      assert.deepEqual(counts, [p.done, p.inProgress, p.total - p.done - p.inProgress]);
+      assert.deepEqual(counts, [p.total - p.done - p.inProgress, p.inProgress, p.done]);
     }
   });
 });
@@ -423,10 +423,10 @@ describe('Major and Minor summaries: Not satisfied, In progress, Satisfied', () 
   const sectionsOf = summary => [...summary.querySelectorAll('.summary-status > .summary-status-group')];
   const headerText = sec => norm(sec.querySelector('.summary-status-header h3').textContent);
 
-  it('puts the chips in columns, Satisfied, In progress, Not satisfied, each with its count, one chip per requirement', () => {
+  it('groups the chips Not satisfied, In progress, Satisfied, each with its count, one chip per requirement', () => {
     const summary = majorPage().querySelector(':scope > .summary');
     const sections = sectionsOf(summary);
-    assert.deepEqual(sections.map(s => s.dataset.status), ['done', 'min', 'todo'], 'always the three, in place');
+    assert.deepEqual(sections.map(s => s.dataset.status), ['todo', 'min', 'done'], 'always the three, in place');
     const cs = groups.find(g => !isMinor(g));
     const counts = { done: 0, min: 0, todo: 0 };
     for (const r of cs.requirements) counts[{ Satisfied: 'done', 'In Progress': 'min' }[r.status] || 'todo']++;

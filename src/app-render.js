@@ -162,12 +162,13 @@ function foldOnHeaderClick(root) {
   });
 }
 
-// A Major or Minor summary's chips in side-by-side columns, Satisfied, In
-// progress, Not satisfied, each headed by its count and always in that place
-// ("None" when empty), plus What if's Check the catalog when it has any.
-// Each folds to its header (chevron or a click on the header); all start open
-// (openLists key "summary:<keyPrefix>:<status>"). Narrow windows stack them.
-const SUMMARY_STATUS = [['done', 'Satisfied'], ['min', 'In progress'], ['todo', 'Not satisfied'], ['optional', 'Check the catalog']];
+// A summary's requirements as a checklist (index.html draws each chip as a
+// row), grouped what's-left first: Not satisfied, In progress, What if's Check
+// the catalog when it has any, then Satisfied. Each group is headed by its
+// count and always in place ("None" when empty), and folds to its header
+// (chevron or a click on the header); all start open (openLists key
+// "summary:<keyPrefix>:<status>").
+const SUMMARY_STATUS = [['todo', 'Not satisfied'], ['min', 'In progress'], ['optional', 'Check the catalog'], ['done', 'Satisfied']];
 export const summaryOpenByDefault = () => true;
 function statusSections(h, chips, keyPrefix, openLists = new Map(), onListToggle) {
   const shown = SUMMARY_STATUS.filter(([status]) => status !== 'optional' || chips.some(c => c.status === status));
