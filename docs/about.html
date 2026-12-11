@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>About Degree Tracker</title>
+  <style>
+    :root {
+      --maroon: #8A1538;
+      --maroon-dark: #6e102c;
+      --maroon-bg: #fbf1f4;
+      --gold: #EAAA00;
+      --bg: #F8FAFC;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #e2e8f0;
+      --radius: 14px;
+      --shadow: 0 1px 1px rgba(15, 23, 42, 0.04), 0 2px 4px rgba(15, 23, 42, 0.04), 0 10px 20px -8px rgba(15, 23, 42, 0.10);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    a { color: var(--maroon); text-underline-offset: 2px; }
+    a:hover { color: var(--maroon-dark); }
+    .wrap { max-width: 880px; margin: 0 auto; padding: 0 16px; }
+
+    .topbar { background: var(--surface); border-top: 4px solid var(--maroon); border-bottom: 3px solid var(--gold); }
+    .topbar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 14px; padding-bottom: 14px; }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand img { height: 40px; width: auto; display: block; }
+    .brand-divider { width: 1px; height: 30px; background: var(--line); }
+    .brand span { font-size: 20px; font-weight: 700; color: var(--maroon); }
+    nav { display: flex; gap: 6px 18px; flex-wrap: wrap; font-size: 14px; }
+    nav a { color: var(--muted); text-decoration: none; font-weight: 600; }
+    nav a:hover { color: var(--maroon); }
+
+    .hero { padding: 48px 0 32px; }
+    .hero h1 { margin: 0 0 10px; font-size: clamp(28px, 5vw, 40px); line-height: 1.15; letter-spacing: -0.02em; }
+    .hero p { margin: 0 0 22px; color: var(--muted); font-size: 18px; max-width: 640px; }
+    .btns { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn { display: inline-block; padding: 10px 18px; border-radius: 999px; font-weight: 700; text-decoration: none; border: 1px solid var(--maroon); }
+    .btn-primary { background: var(--maroon); color: #fff; }
+    .btn-primary:hover { background: var(--maroon-dark); color: #fff; }
+    .btn-ghost { color: var(--maroon); background: var(--surface); }
+
+    section { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 24px 28px; margin-bottom: 20px; scroll-margin-top: 16px; }
+    section h2 { margin: 0 0 12px; font-size: 22px; color: var(--maroon); }
+    section p { margin: 0 0 12px; }
+    section p:last-child { margin-bottom: 0; }
+
+    .team { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .member { background: var(--surface-2); border-radius: 10px; padding: 14px 16px; }
+    .member strong { display: block; }
+    .member span { color: var(--muted); font-size: 14px; }
+    .placeholder { color: #b45309; font-style: italic; }
+
+    .links { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+    .links li { padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .links li span { color: var(--muted); font-size: 14px; }
+
+    footer { padding: 24px 0 40px; color: var(--muted); font-size: 14px; text-align: center; }
+
+    @media (max-width: 600px) { .team { grid-template-columns: 1fr; } section { padding: 20px 18px; } .hero { padding: 32px 0 24px; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="https://calvin26-27-seniorproject.github.io/DegreeTracker_2.0/" aria-label="Degree Tracker app">
+        <img src="calvin-logo.png" alt="Calvin University">
+      </a>
+      <nav aria-label="Page sections">
+        <a href="#vision">Vision</a>
+        <a href="#team">Team</a>
+        <a href="#code">Code</a>
+        <a href="#report">Report</a>
+        <a href="#materials">Materials</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="hero">
+      <h1>Degree Tracker</h1>
+      <p>An unofficial planning tool for Calvin University students that turns the Workday Academic Progress report into a clear picture of the Calvin Core, majors, and minors.</p>
+      <div class="btns">
+        <a class="btn btn-primary" href="https://calvin26-27-seniorproject.github.io/DegreeTracker_2.0/">Open the app</a>
+        <a class="btn btn-ghost" href="https://calvin.edu/academics/school-stem/computer-science">CS Department</a>
+      </div>
+    </div>
+
+    <section id="vision">
+      <h2>Vision</h2>
+      <p>We want to build a Degree Tracker that gives students and advisors a clear picture of where a student stands in their academic progress. It shows which major, minor, and Core requirements are done and which aren't, and how each course counts toward one or more of them. A "What If" feature lets students and advisors see how adding a major or minor would change that picture. With everything in one visual tool, advising can move faster, and problems like a misread requirement or a delayed graduation are easier to catch early.</p>
+    </section>
+
+    <section id="team">
+      <h2>Team</h2>
+      <div class="team">
+        <div class="member"><strong>Isaac Hur</strong><span class="placeholder">[1–2 sentences on role and focus]</span></div>
+        <div class="member"><strong>John Cho</strong><span class="placeholder">[1–2 sentences on role and focus]</span></div>
+        <div class="member"><strong>Professor Ken Arnold</strong><span>Advisor. Degree Tracker builds on his Calvin Core Annotator.</span></div>
+        <div class="member"><strong>Calvin IT</strong><span>Jennifer Heeringa · Sarah Greenfield · Sean Ebenmelu · Melisa Hubka · Kimberly Gill</span></div>
+      </div>
+    </section>
+
+    <section id="code">
+      <h2>Code</h2>
+      <p>The source code is on GitHub at <a href="https://github.com/Calvin26-27-SeniorProject/DegreeTracker_2.0">Calvin26-27-SeniorProject/DegreeTracker_2.0</a>. The app is plain JavaScript, HTML, and CSS, bundled with esbuild and hosted on GitHub Pages. The repository's README covers setup, testing, and project structure.</p>
+    </section>
+
+    <section id="report">
+      <h2>Report</h2>
+      <ul class="links">
+        <li><a href="#">Project proposal (current version)</a><span class="placeholder">add link</span></li>
+      </ul>
+    </section>
+
+    <section id="materials">
+      <h2>Presentations and materials</h2>
+      <ul class="links">
+        <li><a href="materials/status-update.pdf">Status report slides</a><span>PDF</span></li>
+        <li><a href="https://youtu.be/kgqPIodTOng">Status report demo video</a><span>YouTube · about 2 minutes</span></li>
+        <li><a href="https://catalog.calvin.edu/">Calvin University catalog</a><span>Source of our requirement data</span></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    CS 396 Senior Project, Calvin University
+  </footer>
+</body>
+</html>
