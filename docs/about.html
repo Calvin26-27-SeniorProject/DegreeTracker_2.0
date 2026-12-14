@@ -30,8 +30,7 @@
     .topbar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 14px; padding-bottom: 14px; }
     .brand { display: flex; align-items: center; gap: 14px; }
     .brand img { height: 40px; width: auto; display: block; }
-    .brand-divider { width: 1px; height: 30px; background: var(--line); }
-    .brand span { font-size: 20px; font-weight: 700; color: var(--maroon); }
+    .unofficial { font-size: 12px; font-weight: 700; color: var(--ink); background: var(--gold); padding: 2px 9px; border-radius: 999px; }
     nav { display: flex; gap: 6px 18px; flex-wrap: wrap; font-size: 14px; }
     nav a { color: var(--muted); text-decoration: none; font-weight: 600; }
     nav a:hover { color: var(--maroon); }
@@ -68,9 +67,10 @@
 <body>
   <header class="topbar">
     <div class="wrap">
-      <a class="brand" href="https://calvin26-27-seniorproject.github.io/DegreeTracker_2.0/" aria-label="Degree Tracker app">
-        <img src="calvin-logo.png" alt="Calvin University">
-      </a>
+      <div class="brand">
+        <a href="https://www.calvin.edu/" aria-label="Calvin University"><img src="calvin-logo.png" alt="Calvin University"></a>
+        <span class="unofficial">Unofficial</span>
+      </div>
       <nav aria-label="Page sections">
         <a href="#vision">Vision</a>
         <a href="#team">Team</a>
