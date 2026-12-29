@@ -183,6 +183,13 @@ const sectionsHtml = SECTIONS.map((section, si) => {
   return `<section id="s${si + 1}"><h2>${esc(section.title)}</h2><p class="about">${esc(section.about)}</p>${out.join('\n')}</section>`;
 }).join('\n');
 
+// Every recorded call belongs to one of the files above; if none match, the
+// recorded paths are wrong, and an empty page would look like "no cases".
+if (caseCount === 0) {
+  console.error(`No cases found in ${records.length} recorded analyses; docs/test-cases.html not written.`);
+  process.exit(1);
+}
+
 const html = `<!doctype html>
 <html lang="en">
 <head>

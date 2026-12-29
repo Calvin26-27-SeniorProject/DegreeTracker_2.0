@@ -9,11 +9,12 @@
 import { beforeEach, afterEach } from 'node:test';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import { analyze as coreAnalyze, KU_NAMES } from '../src/core.js';
 
 const REPORT_DIR = process.env.CORE_TEST_REPORT;
-const ROOT = join(new URL('.', import.meta.url).pathname, '..');
+const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 
 // The running test's full name ("describe > it > subtest"), innermost last.
 const running = [];
@@ -34,11 +35,12 @@ if (REPORT_DIR) {
 // The test file and line that called analyze().
 function caller() {
   for (const line of new Error().stack.split('\n').slice(2)) {
-    const m = line.match(/\((?:file:\/\/)?(.+?\/test\/[^/]+\.js):(\d+):\d+\)$|at (?:file:\/\/)?(.+?\/test\/[^/]+\.js):(\d+):\d+$/);
+    const m = line.match(/\((file:\/\/.+?\/test\/[^/]+\.js):(\d+):\d+\)$|at (?:async )?(file:\/\/.+?\/test\/[^/]+\.js):(\d+):\d+$/);
     if (!m) continue;
     const file = m[1] || m[3];
     if (file.endsWith('/recorder.js') || file.endsWith('/helpers.js')) continue;
-    return { file: relative(ROOT, file), line: +(m[2] || m[4]) };
+    // Forward slashes on Windows too: build-test-report.js matches "test/<file>".
+    return { file: relative(ROOT, fileURLToPath(file)).replaceAll('\\', '/'), line: +(m[2] || m[4]) };
   }
   return null;
 }
