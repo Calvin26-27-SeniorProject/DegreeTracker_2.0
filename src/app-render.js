@@ -874,7 +874,7 @@ export function renderDashboard(root, state) {
     h('p', { class: 'dash-count' }, `${p.done} of ${p.total} requirements satisfied`),
     p.inProgress ? h('p', { class: 'dash-sub' }, `${p.inProgress} more in progress`) : null,
     h('p', { class: 'dash-source' }, source),
-    tab ? h('button', { type: 'button', class: 'link-button dash-open', dataset: { openTab: tab } }, 'See requirements →') : null);
+    tab ? h('button', { type: 'button', class: 'link-button dash-open', dataset: { openTab: tab } }, 'See requirements') : null);
   const majors = programs.filter(({ g }) => !isMinor(g));
   const minors = programs.filter(({ g }) => isMinor(g));
   // A copied summary's column folds lose their handlers in the copy: wire them
@@ -933,6 +933,7 @@ export function renderDashboard(root, state) {
         : [h('section', { class: 'dash-card is-empty' }, h('h3', {}, 'Major'), h('p', { class: 'dash-source' }, 'Workday doesn’t list a major in this record.'))]),
       ...(minors.length ? minors.map(({ g, p, source }) => card(g.name, p, source, tabOf(g)))
         : [h('section', { class: 'dash-card is-empty' }, h('h3', {}, 'Minor'), h('p', { class: 'dash-source' }, 'Workday doesn’t list a minor in this record.'))])),
+    blocks.length ? h('h2', { class: 'overview-title' }, 'What’s left') : null,
     blocks.length ? h('div', { class: 'overview-blocks' }, blocks.map(panel)) : null);
 }
 

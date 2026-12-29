@@ -8,7 +8,7 @@ import { readXlsxRows } from './xlsx.js';
 import { KNOWN_COURSE_CATEGORIES } from './catalog-courses.js';
 import { renderApp, renderPrograms, renderDashboard, renderWhatIf, programTabs, catalogLabel, isMinor } from './app-render.js';
 import { buildTestCase, formatTestCase } from './test-case.js';
-import { playEntrance, initTilt, initCardMotion, bounceBadge, withSkeleton } from './motion.js';
+import { initTilt, withSkeleton } from './motion.js';
 import { coreCourseUses, programCourseUses, mergeUses } from './course-uses.js';
 import catalog25 from '../catalog/catalog-categories-25.json';
 import catalog24 from '../catalog/catalog-categories-24.json';
@@ -110,8 +110,6 @@ function setView(view) {
   document.body.dataset.view = view;
   window.scrollTo(0, 0);
   if (view === 'results') highlightToc();
-  // While the skeleton shows, the entrance waits for the real page.
-  if (!document.body.dataset.loading) playEntrance();
 }
 
 // "Show grades": off until the student turns it on. index.html hides every
@@ -130,7 +128,7 @@ const FIXED_TABS = ['dashboard', 'core'];
 const END_TABS = ['whatif'];
 let TABS = [...FIXED_TABS, ...END_TABS];
 const programTabIds = () => TABS.filter(t => !FIXED_TABS.includes(t) && !END_TABS.includes(t));
-function setTab(tab, { animate = true } = {}) {
+function setTab(tab) {
   // A tab that's gone (another record has fewer programs): back to Overview.
   if (!TABS.includes(tab)) tab = 'dashboard';
   const changed = document.body.dataset.tab !== tab;
@@ -146,7 +144,6 @@ function setTab(tab, { animate = true } = {}) {
   // requirement scroll to it after this.
   if (changed && document.body.dataset.view === 'results') window.scrollTo(0, 0);
   if (tab === 'core') highlightToc();
-  if (animate && changed && document.body.dataset.view === 'results' && !document.body.dataset.loading) playEntrance();
 }
 
 // The page title above the content names the selected tab: a program's tab
@@ -156,29 +153,29 @@ function setPageTitle() {
   if (button) $('page-title').textContent = button.title || button.textContent;
 }
 
-// The sidebar's overall progress: the Overview's "All requirements" ring and
-// count, copied. Hidden when there's no record (browsing the catalog).
+// The sidebar's overall progress: the Overview's "All requirements" count
+// with a bar. Hidden when there's no record (browsing the catalog).
 function updateSideProgress() {
   const box = $('side-progress');
   const overall = $('dashboard').querySelector('.dash-card.is-overall');
-  const donut = overall?.querySelector('.donut');
-  if (!donut) { box.hidden = true; box.replaceChildren(); return; }
-  const ring = donut.cloneNode(true);
-  ring.setAttribute('width', 64);
-  ring.setAttribute('height', 64);
+  const ring = overall?.querySelector('.donut');
+  if (!ring) { box.hidden = true; box.replaceChildren(); return; }
+  const make = (tag, className, text = '') => Object.assign(document.createElement(tag), { className, textContent: text });
+  const number = selector => parseInt(overall.querySelector(selector)?.textContent || '0', 10) || 0;
   const countText = overall.querySelector('.dash-count')?.textContent || '';
-  // The percentage from the count, not the copied text: the Overview's ring
-  // may be mid count-up (motion.js) when it's copied.
-  const m = /^(\d+) of (\d+)/.exec(countText);
-  const value = ring.querySelector('.donut-value');
-  if (m && value) value.textContent = Number(m[2]) ? `${Math.round((100 * Number(m[1])) / Number(m[2]))}%` : '—';
-  const label = document.createElement('p');
-  label.className = 'side-progress-label';
-  label.textContent = 'Overall';
-  const count = document.createElement('p');
-  count.className = 'side-progress-count';
-  count.textContent = countText;
-  box.replaceChildren(ring, label, count);
+  const done = number('.dash-count');
+  const inProgress = number('.dash-sub');
+  const total = Number(/of (\d+)/.exec(countText)?.[1] || 0);
+  // A bar, not a second copy of the Overview's ring and percentage.
+  const bar = make('div', 'side-progress-bar');
+  bar.setAttribute('role', 'img');
+  bar.setAttribute('aria-label', ring.getAttribute('aria-label'));
+  for (const [kind, n] of [['done', done], ['progress', inProgress]]) {
+    const part = make('span', `is-${kind}`);
+    part.style.width = `${total ? (100 * n) / total : 0}%`;
+    bar.append(part);
+  }
+  box.replaceChildren(make('p', 'side-progress-count', countText), bar);
   box.hidden = false;
 }
 
@@ -292,6 +289,7 @@ function update() {
   renderResults(catalog, analysis, projection);
   updateSideProgress();
   $('show-results').hidden = !analysis;
+  $('clear-button').hidden = !input; // nothing to clear yet
   const backLabel = analysis ? 'Upload a different file' : 'Back to upload';
   $('back-button').setAttribute('aria-label', backLabel);
   $('back-button').title = backLabel;
@@ -529,8 +527,7 @@ async function showResults(work = async () => true) {
     return work();
   });
   if (ok) {
-    setTab('dashboard', { animate: false });
-    playEntrance();
+    setTab('dashboard');
   } else {
     setView('upload');
   }
@@ -622,7 +619,7 @@ function init() {
   pasteRoute.addEventListener('toggle', () => pasteButton.setAttribute('aria-expanded', String(pasteRoute.open)));
   $('show-results').addEventListener('click', () => showResults());
   // Browsing without courses: the catalog's requirements, on the Calvin Core tab.
-  $('browse-button').addEventListener('click', () => { setTab('core', { animate: false }); setView('results'); });
+  $('browse-button').addEventListener('click', () => { setTab('core'); setView('results'); });
   $('back-button').addEventListener('click', () => setView('upload'));
   $('grades-toggle').addEventListener('click', () => setGradesShown(document.body.dataset.grades !== 'on'));
   for (const t of [...FIXED_TABS, ...END_TABS]) $('tab-' + t).addEventListener('click', () => setTab(t));
@@ -692,8 +689,7 @@ function init() {
     }
     target.scrollIntoView();
   });
-  // Arrow keys move between tabs (WAI-ARIA tabs pattern): up/down in the
-  // sidebar, left/right in the phone's bottom bar.
+  // Arrow keys move between tabs (WAI-ARIA tabs pattern).
   document.querySelector('.view-tabs').addEventListener('keydown', e => {
     const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
     if (!step) return;
@@ -710,7 +706,6 @@ function init() {
     state.text = '';
     state.plannedCourses.clear();
     setStatus(`Reading ${file.name}…`, null);
-    bounceBadge();
     // Read: on to the requirements. Not read: back here, where the status says why.
     await showResults(async () => {
       state.file = await readExport(file);
@@ -761,16 +756,14 @@ function init() {
     state.chosenCatoid = null;
     state.whatIf = { removed: new Set(), added: [] };
     update();
-    setTab('core', { animate: false });
+    setTab('core');
     setGradesShown(false);
     setView('upload');
   }
   $('clear-button').addEventListener('click', clearInput);
   $('clear-results').addEventListener('click', clearInput);
   initTilt();
-  initCardMotion($('results'));
   update();
-  playEntrance();
 }
 
 init();
