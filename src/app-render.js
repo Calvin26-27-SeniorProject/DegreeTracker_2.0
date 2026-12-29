@@ -598,34 +598,55 @@ export function renderApp(root, state) {
         h('div', { class: 'meter-fill', style: `width:${pct}%` })));
   }
 
+  // A warning folded to one line: what it is and what it's about. A click opens
+  // the details (openLists key "callout:<id>"); closed until then.
+  function foldedCallout(cls, id, title, gist, attrs, ...details) {
+    const key = `callout:${id}`;
+    return h('section', { class: `callout is-folded ${cls}`, id, ...attrs },
+      h('details', { class: 'callout-details', open: state.openLists?.get(key) || null,
+        ontoggle: e => state.onListToggle?.(key, e.target.open) },
+        h('summary', {}, h('h2', {}, title), ' ', h('span', { class: 'callout-gist' }, gist), ' ',
+          h('span', { class: 'callout-more' }, 'Details')),
+        h('div', { class: 'callout-body' }, details)));
+  }
+  const firstFew = names => names.slice(0, 3).join(', ') + (names.length > 3 ? `, and ${names.length - 3} more` : '');
+
   function warnings() {
     if (!analysis) return null;
     const items = [];
+    const about = [];
     for (const w of analysis.warnings || []) {
+      about.push(w.code);
       items.push(h('li', {}, h('strong', {}, w.code), w.title ? ' ' + w.title : '', ` (${fmtHours(w.hours)} hrs): ${w.reason}. `,
         w.requirement === 'K&U' ? 'Your K&U totals may be too low.'
           : h('span', {}, 'So it isn’t counted toward ', categoryLinks([w.requirement]), ' here.')));
     }
     for (const c of analysis.notCounted || []) {
+      about.push(c.code);
       items.push(h('li', {}, h('strong', {}, c.code), c.title ? ' ' + c.title : '',
         ' isn’t counted toward any requirement: its grade', gradeText(` (${c.grade})`), ' doesn’t earn credit.'));
     }
     for (const r of analysis.results) {
       for (const a of r.courseAnnotations || []) {
-        if (a.isExcludedTransfer) items.push(h('li', {}, h('strong', {}, a.code),
+        if (!a.isExcludedTransfer) continue;
+        about.push(a.code);
+        items.push(h('li', {}, h('strong', {}, a.code),
           ` is transfer credit, which `, h('a', { href: '#' + r.slug }, r.name), ' doesn’t accept, so it isn’t counted there.'));
       }
     }
     if (items.length === 0) return null;
-    return h('section', { class: 'callout callout-warn' }, h('h2', {}, 'Check these in Workday'), h('ul', {}, items));
+    return foldedCallout('callout-warn', 'workday-checks', 'Check these in Workday', firstFew([...new Set(about)]), {}, h('ul', {}, items));
   }
 
-  // Loud: Workday and this tool disagree, so one of them is wrong.
+  // Workday and this tool disagree, so one of them is wrong. First on the page;
+  // even folded it names the requirements and says to go with Workday.
   function mismatches() {
     const list = (analysis?.workdayChecks || []).filter(c => c.kind === 'mismatch');
     if (list.length === 0) return null;
-    return h('section', { class: 'callout callout-mismatch', id: 'workday-mismatches', role: 'alert' },
-      h('h2', {}, list.length === 1 ? 'Workday disagrees with this tool' : `Workday disagrees with this tool on ${list.length} requirements`),
+    const nameOf = m => m.requirement === 'K&U' ? 'Knowledge and Understanding' : m.requirement;
+    return foldedCallout('callout-mismatch', 'workday-mismatches',
+      list.length === 1 ? 'Workday disagrees' : `Workday disagrees on ${list.length} requirements`,
+      `${firstFew(list.map(nameOf))}. Go with Workday.`, { role: 'alert' },
       h('p', {}, 'Go with Workday. This is probably a bug in this tool: please copy the report below and send it to the developer. It lists your courses but not your name or ID.'),
       list.map(m => {
         const report = bugReport(analysis, m, { catalog: meta, source, testCase });
@@ -635,7 +656,7 @@ export function renderApp(root, state) {
           catch { area.select(); }
         } }, 'Copy report');
         return h('div', { class: 'mismatch', dataset: { requirement: m.requirement } },
-          h('p', { class: 'mismatch-line' }, h('strong', {}, m.requirement === 'K&U' ? 'Knowledge and Understanding' : m.requirement),
+          h('p', { class: 'mismatch-line' }, h('strong', {}, nameOf(m)),
             `: Workday says ${m.workdayStatus}; this tool says ${OUR_STATUS_TEXT[m.ourStatus] || m.ourStatus}.`),
           h('details', { class: 'bug-report' }, h('summary', {}, 'Bug report'), area, copy));
       }));

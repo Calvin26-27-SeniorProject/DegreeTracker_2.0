@@ -155,6 +155,9 @@ describe('the app shows Workday checks', () => {
     const box = doc.querySelector('#workday-mismatches');
     assert.ok(box, 'mismatch box shown');
     assert.equal(doc.querySelector('main').firstElementChild, box, 'shown first');
+    // Folded to one line that still names the requirement and says what to do.
+    assert.equal(box.querySelector('.callout-details').open, false);
+    assert.match(box.querySelector('summary').textContent, /Workday disagrees.*Foundational Writing\. Go with Workday\./);
     const report = box.querySelector('textarea').value;
     for (const s of ['Requirement: Foundational Writing', 'Workday status: Not Satisfied', 'Degree Tracker status: Complete',
       'Catalog: 2026–27', 'Input: Academic Progress export', '  ENGL 101 (4 hrs)']) {

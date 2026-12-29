@@ -89,7 +89,7 @@
 
     /* One way to draw an icon: a Lucide shape as a mask, in the text's color. */
     .icon, .view-tab::before, .summary-chip::before, .summary-chip::after, .status-pill::before, .req-collapse::before,
-    .course-options > summary::before, .offered summary::before, .toc-status::before, .also-mark::before, .whatif-chip-button.is-remove::before, .dash-open::after, .test-case summary::before, .bug-report summary::before {
+    .course-options > summary::before, .offered summary::before, .toc-status::before, .also-mark::before, .whatif-chip-button.is-remove::before, .dash-open::after, .test-case summary::before, .bug-report summary::before, .callout-details > summary::before, .callout-more::after {
       content: ""; display: inline-block; flex: none; width: 20px; height: 20px; background: currentColor;
       -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
     .icon-upload { --i: var(--i-upload); }
@@ -436,7 +436,25 @@
     .callout-warn, .callout-mismatch { background: var(--warn-bg); }
     .callout-mismatch { border: 2px solid var(--warn); }
     .callout-warn h2, .callout-mismatch h2 { color: var(--warn); }
-    .callout-mismatch > p { margin: 0 0 12px; }
+    .callout-mismatch .callout-body > p { margin: 0 0 12px; }
+    /* A warning folded to one line; a click shows the details. */
+    .callout.is-folded { padding: 0; scroll-margin-top: 80px; }
+    .callout-mismatch.is-folded { border-width: 1px; }
+    .callout.is-folded + .callout.is-folded { margin-top: 8px; }
+    .callout-details > summary { display: grid; grid-template-columns: 20px auto minmax(0, 1fr) auto; align-items: center; gap: 0 12px; min-height: 48px; padding: 8px 16px; list-style: none; cursor: pointer; }
+    .callout-details > summary::-webkit-details-marker { display: none; }
+    .callout-details > summary::before { --i: var(--i-triangle-alert); width: 20px; height: 20px; background: var(--warn); }
+    .callout-details h2 { margin: 0; font-size: 16px; line-height: 24px; }
+    .callout-gist { color: var(--muted); }
+    .callout-more { display: inline-flex; align-items: center; gap: 4px; color: var(--warn); }
+    .callout-more::after { --i: var(--i-chevron-down); width: 16px; height: 16px; transition: transform 0.2s var(--ease); }
+    .callout-details[open] .callout-more::after { transform: rotate(180deg); }
+    .callout-details > summary:hover .callout-more { text-decoration: underline; text-underline-offset: 3px; }
+    .callout-body { padding: 4px 16px 16px 48px; }
+    @media (max-width: 719.98px) { .callout-details > summary { grid-template-columns: 20px minmax(0, 1fr) auto; align-items: start; padding: 12px; } .callout-gist { grid-area: 2 / 2 / 3 / 4; } .callout-body { padding: 4px 12px 12px 44px; } }
+    .status-alert { color: var(--warn); white-space: nowrap; }
+    .status-alert:not(:last-child) { margin-right: 8px; }
+    body[data-tab="core"] .results-bar .status-alert { display: none; }
     .mismatch + .mismatch { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line-strong); }
     .mismatch-line { margin: 0 0 8px; }
     .bug-report textarea, .test-case textarea { margin: 8px 0; }

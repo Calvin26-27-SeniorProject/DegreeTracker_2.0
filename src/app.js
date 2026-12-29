@@ -96,9 +96,14 @@ function saveYear() {
 }
 
 // The status line shows on both pages: under the drop zone and above the requirements.
-function setStatus(message, kind) {
+// `alerts` ([target id, text]) follow it as short links to the warnings folded
+// on the Calvin Core tab; that tab hides them, since the warnings are right there.
+function setStatus(message, kind, alerts = []) {
   for (const el of [$('status'), $('results-status')]) {
     el.textContent = message;
+    for (const [id, text] of alerts) {
+      el.append(' ', Object.assign(document.createElement('a'), { className: 'status-alert', href: '#' + id, textContent: text }));
+    }
     el.className = 'status' + (kind ? ' status-' + kind : '');
   }
 }
@@ -353,10 +358,10 @@ function analyzeInput(catalog, input) {
         + (state.chosenCatoid === catalog._meta.catoid
           ? ` You started in ${state.startPeriod}, so requirements are from the ${catalogLabel(catalog._meta)} catalog`
             + state.chosenNote + '.' : '')
-        + (format === 'transcript' ? ' Academic History isn’t fully supported; use Academic Progress if you can.' : '')
-        + (mismatches ? ` Workday disagrees on ${mismatches} requirement${mismatches === 1 ? '' : 's'} (see the Calvin Core tab).` : '')
-        + (analysis.warnings.length ? ` ${analysis.warnings.length} need checking (see the Calvin Core tab).` : ''),
-        mismatches ? 'error' : format === 'transcript' ? 'warn' : 'ok');
+        + (format === 'transcript' ? ' Academic History isn’t fully supported; use Academic Progress if you can.' : ''),
+        format === 'transcript' ? 'warn' : 'ok',
+        [mismatches && ['workday-mismatches', `Workday disagrees on ${mismatches} requirement${mismatches === 1 ? '' : 's'}`],
+          analysis.warnings.length && ['workday-checks', `${analysis.warnings.length} to check in Workday`]].filter(Boolean));
     }
   } else {
     setStatus('', null);
@@ -656,6 +661,17 @@ function init() {
     e.preventDefault();
     setTab(owner);
     target.scrollIntoView();
+  });
+  // A link to a folded warning (the status line, a card's note) opens it on Calvin Core.
+  document.addEventListener('click', e => {
+    const href = e.target.closest('a[href^="#workday-"]')?.getAttribute('href');
+    const callout = href && document.getElementById(href.slice(1));
+    if (!callout) return;
+    e.preventDefault();
+    setTab('core');
+    setView('results');
+    callout.querySelector('.callout-details').open = true;
+    callout.scrollIntoView();
   });
   // An "Also listed for" link goes to that requirement on its own tab,
   // opening whatever it's folded in.
