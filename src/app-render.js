@@ -1284,7 +1284,8 @@ export function renderPrograms(root, state) {
     const [summary, ...rest] = (checks.has(g.name) ? checked(g, checks.get(g.name)) : workdayOnly(g)).filter(Boolean);
     return whatIf && rest.length ? [summary, details(rest)] : [summary, ...rest];
   };
-  root.replaceChildren(...groups.flatMap(page), whatIf ? null : workdayNote);
+  // replaceChildren would write a null out as the text "null".
+  root.replaceChildren(...groups.flatMap(page), ...(whatIf ? [] : [workdayNote]));
 }
 
 // The What if tab: your programs as a scenario you can change. Each current

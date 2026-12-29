@@ -238,6 +238,14 @@ describe('renderWhatIf', () => {
     assert.equal(root.querySelector('.whatif-program .summary h2').textContent, 'Nothing on this program’s catalog page that this tool can check');
   });
 
+  it('doesn’t write a missing part out as the word “null”', () => {
+    for (const programs of [scenario(), scenario({ removed: [0, 1], added: false })]) {
+      const stray = [...draw({ programs }).querySelectorAll('*')].flatMap(el => [...el.childNodes])
+        .filter(n => n.nodeType === 3 && /^(null|undefined|false)$/.test(n.data.trim()));
+      assert.equal(stray.length, 0);
+    }
+  });
+
   it('says so when the scenario is empty', () => {
     assert.match(draw({ programs: scenario({ removed: [0, 1], added: false }) }).textContent, /Add a major or minor to see where you stand/);
   });
