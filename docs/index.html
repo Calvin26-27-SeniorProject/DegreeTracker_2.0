@@ -47,6 +47,7 @@
       --display: "Crimson Pro", Georgia, serif;
       --page: 1160px;
       --bar: 52px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
       color-scheme: light;
 
       /* Icons: Lucide (lucide.dev), ISC license; see icons/LICENSE.txt. */
@@ -151,9 +152,11 @@
     .topbar-right, .header-actions { display: flex; align-items: center; gap: 8px; }
     .year-picker { display: flex; align-items: center; gap: 8px; color: var(--muted); white-space: nowrap; }
     .view-tabs { order: 3; display: flex; gap: 32px; }
-    .view-tab { display: flex; align-items: center; gap: 8px; height: var(--bar); padding: 0; font: inherit; color: var(--muted); background: none; border: 0; border-bottom: 4px solid transparent; border-top: 4px solid transparent; cursor: pointer; white-space: nowrap; }
+    .view-tab { position: relative; display: flex; align-items: center; gap: 8px; height: var(--bar); padding: 0; font: inherit; color: var(--muted); background: none; border: 0; transition: color 0.15s; cursor: pointer; white-space: nowrap; }
     .view-tab:hover { color: var(--ink); }
-    .view-tab[aria-selected="true"] { color: var(--maroon); font-weight: 700; border-bottom-color: var(--maroon); }
+    .view-tab[aria-selected="true"] { color: var(--maroon); font-weight: 700; }
+    /* The selected tab's line; motion.js slides it over from the last tab. */
+    .view-tab[aria-selected="true"]::after { content: ""; position: absolute; inset: auto 0 0 0; height: 4px; background: var(--maroon); transform-origin: 0 50%; }
     .view-tab[data-tab="dashboard"] { --i: var(--i-layout-dashboard); }
     .view-tab[data-tab="core"] { --i: var(--i-book-open); }
     .view-tab[data-tab^="major"] { --i: var(--i-graduation-cap); }
@@ -188,8 +191,8 @@
       body[data-view="results"] .side-progress { display: none; }
       .brand { height: 64px; }
       .view-tabs { position: fixed; inset: auto 0 0 0; z-index: 40; gap: 0; justify-content: safe center; overflow-x: auto; background: var(--paper); border-top: 1px solid var(--line-strong); padding-bottom: env(safe-area-inset-bottom); }
-      .view-tab { flex: 1 0 auto; flex-direction: column; justify-content: center; gap: 0; height: 60px; padding: 0 8px; font-size: 14px; line-height: 20px; border-bottom: 0; }
-      .view-tab[aria-selected="true"] { border-top-color: var(--maroon); }
+      .view-tab { flex: 1 0 auto; flex-direction: column; justify-content: center; gap: 0; height: 60px; padding: 0 8px; font-size: 14px; line-height: 20px; }
+      .view-tab[aria-selected="true"]::after { inset: 0 0 auto 0; }
       body[data-view="results"] { padding-bottom: 64px; }
     }
     @media (max-width: 1023.98px) { body[data-view="results"] .year-picker { font-size: 0; gap: 0; } body[data-view="results"] .year-picker select { font-size: 16px; } }
@@ -225,7 +228,7 @@
     .steps-card h2 { font-size: 32px; line-height: 36px; font-weight: 500; }
     .steps-sub { margin: 4px 0 0; color: var(--muted); }
     /* The export steps, as rows of a record: number, what to do, how. */
-    .steps { list-style: none; margin: 20px 0 0; padding: 0; border-top: 2px solid var(--maroon); }
+    .steps { list-style: none; margin: 20px 0 0; padding: 2px 0 0; }
     .step { display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 16px; padding: 20px 0; border-bottom: 1px solid var(--line); }
     .step-num { font-family: var(--display); font-size: 32px; line-height: 24px; font-weight: 500; color: var(--maroon); }
     .step p { margin: 0; }
@@ -285,7 +288,7 @@
     .donut .donut-remaining { stroke: var(--line); }
     .donut-value { font: 600 34px/1 var(--display); fill: var(--ink); }
     .dash-grid { margin-top: 24px; }
-    .dash-card { display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 20px; align-items: baseline; padding: 20px 0; border-bottom: 1px solid var(--line);
+    .dash-card { position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 20px; align-items: baseline; padding: 20px 0; border-bottom: 1px solid var(--line);
       grid-template-areas: "ring title" "ring count" "ring sub" "ring source" "ring open"; }
     .dash-card > h3 { grid-area: title; font-size: 24px; line-height: 28px; }
     .dash-card > .donut { grid-area: ring; width: 64px; height: 64px; align-self: start; }
@@ -295,6 +298,9 @@
     .dash-source { grid-area: source; color: var(--muted); font-size: 14px; line-height: 20px; }
     .dash-open { grid-area: open; justify-self: start; display: inline-flex; align-items: center; gap: 4px; min-height: 32px; white-space: nowrap; }
     .dash-open::after { --i: var(--i-arrow-right); width: 16px; height: 16px; }
+    /* The whole row opens its page. */
+    .dash-open::before { content: ""; position: absolute; inset: 0; }
+    .dash-card:has(.dash-open):hover h3 { color: var(--maroon); }
     .dash-card.is-empty { display: block; }
     /* The one bright thing on the page, and the one that moves. */
     .dash-card.is-overall { grid-template-columns: 136px minmax(0, 1fr); column-gap: 32px; align-content: center; padding: 32px; margin-bottom: 12px; color: #fff; background: var(--maroon); border: 0; border-radius: 8px;
@@ -308,7 +314,7 @@
     .dash-card.is-overall .donut-done { stroke: #8FD6B4; }
     .dash-card.is-overall .donut-progress { stroke: #9CC9F0; }
     .dash-card.is-overall .donut-remaining { stroke: rgba(255, 255, 255, 0.24); }
-    .dash-card.is-overall { transition: transform 0.3s ease-out; }
+    .dash-card.is-overall { transition: transform 0.3s var(--ease); }
     .dash-card.is-overall.is-tilting { transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.08s linear; }
     @media (min-width: 720px) and (max-width: 1023.98px) {
       .dash-card:not(.is-overall):not(.is-empty) { grid-template-columns: 64px minmax(0, 1fr) 160px; grid-template-areas: "ring title open" "ring count open" "ring sub open" "ring source open"; align-items: center; }
@@ -323,7 +329,9 @@
     .overview-title { margin-top: 48px; font-size: 32px; line-height: 36px; font-weight: 500; }
 
     /* Overview and What if panels: fold to a line. */
-    .overview-blocks { margin-top: 12px; border-top: 2px solid var(--maroon); }
+    .overview-blocks { margin-top: 12px; padding-top: 2px; }
+    /* The maroon rules: a background, so motion can draw them left to right. */
+    :is(.steps, .overview-blocks) { background: linear-gradient(var(--maroon), var(--maroon)) 0 0 / 100% 2px no-repeat; }
     .overview-block { border-bottom: 1px solid var(--line); }
     .overview-block-header { display: flex; align-items: center; gap: 4px 16px; padding: 12px 0; cursor: pointer; }
     .overview-block-header h3 { flex: 1 1 auto; min-width: 0; font-size: 24px; line-height: 28px; }
@@ -437,7 +445,7 @@
 
     /* ---------- Requirement sections ---------- */
     .req-section { margin-top: 56px; }
-    .req-section-title { padding-bottom: 8px; border-bottom: 2px solid var(--maroon); font-size: 32px; line-height: 36px; font-weight: 500; color: var(--maroon); }
+    .req-section-title { padding-bottom: 10px; background: linear-gradient(var(--maroon), var(--maroon)) 0 100% / 100% 2px no-repeat; font-size: 32px; line-height: 36px; font-weight: 500; color: var(--maroon); }
     .req-section > .catalog-wording { margin: 12px 0 4px; }
     .program-section { margin: 24px 0 0; color: var(--muted); }
     .req { position: relative; padding: 20px 0; border-bottom: 1px solid var(--line); }
@@ -620,6 +628,45 @@
       .whatif-program .overview-block-header { column-gap: 8px; }
       .whatif-program .overview-block-header h3 { font-size: 20px; line-height: 24px; }
     }
+    /* ---------- Motion ----------
+       Each movement answers something the student did; motion.js runs the ones
+       that need measuring (tab line, folds, highlights, numbers). */
+    .button, .plan-toggle, .icon-button, .whatif-chip-button { transition: background-color 0.15s, border-color 0.15s, color 0.15s, transform 0.15s var(--ease); }
+    :is(.button, .plan-toggle, .icon-button, .toc-toggle):active { transform: scale(0.97); }
+    .course { transition: background-color 0.15s; }
+    .dash-card h3, .chip-name { transition: color 0.15s; }
+    .req-collapse::before, details > summary::before, .dash-open::after, .summary-chip::after, .button .icon, .file-badge .icon { transition: transform 0.2s var(--ease), background-color 0.15s; }
+    .input-card:has(.drop-zone.dragging) .file-badge .icon { transform: translateY(-8px); }
+    @media (hover: hover) {
+      .course:not(.is-active, .is-planned, .is-excluded):hover { background: var(--tint); }
+      .dash-card:hover .dash-open::after, .summary-chip:hover::after { transform: translateX(4px); }
+      .summary-chip:hover::after { background: var(--maroon); }
+      .button:hover .icon-upload { transform: translateY(-2px); }
+    }
+    @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+    @keyframes draw-ring { from { stroke-dasharray: 0 327; } }
+    @keyframes grow { from { transform: scaleX(0); } }
+    @keyframes draw-rule { from { background-size: 0 2px; } }
+    @keyframes ring-in { from { opacity: 0; transform: translate(-50%, -50%) scale(1.8); } }
+    @keyframes reading { 50% { opacity: 0.45; } }
+    @media (prefers-reduced-motion: no-preference) {
+      /* A page comes in: its first parts settle, 50 ms apart. */
+      body[data-enter] :is(.upload-view, #dashboard, #results, #whatif, .tab-panel.programs) > :nth-child(-n + 6):not(.dash-grid),
+      body[data-enter] :is(.results-bar, .dash-card) { animation: rise 0.45s var(--ease) backwards; animation-delay: calc(var(--n, 0) * 50ms); }
+      body[data-enter] :is(.upload-view, #dashboard, #results, #whatif, .tab-panel.programs, .dash-grid) > :nth-child(2) { --n: 1; }
+      body[data-enter] :is(.upload-view, #dashboard, #results, #whatif, .tab-panel.programs, .dash-grid) > :nth-child(3) { --n: 2; }
+      body[data-enter] :is(.upload-view, #dashboard, #results, #whatif, .tab-panel.programs, .dash-grid) > :nth-child(4) { --n: 3; }
+      body[data-enter] :is(.upload-view, #dashboard, #results, #whatif, .tab-panel.programs, .dash-grid) > :nth-child(n + 5) { --n: 4; }
+      /* A record was read: the rings fill. */
+      body[data-enter="record"] :is(.donut-done, .donut-progress) { animation: draw-ring 0.9s var(--ease) 0.15s backwards; }
+      body[data-enter] .meter-fill { transform-origin: 0 50%; animation: grow 0.7s var(--ease) 0.15s backwards; }
+      .sk { animation: reading 1.2s ease-in-out infinite; }
+      /* The maroon rules draw as they scroll in (where the browser can). */
+      @supports (animation-timeline: view()) {
+        :is(.steps, .overview-blocks, .req-section-title) { animation: draw-rule linear backwards; animation-timeline: view(); animation-range: entry 0px entry 96px; }
+        .export-ring { animation: ring-in linear backwards; animation-timeline: view(); animation-range: entry 40px entry 200px; }
+      }
+    }
     @media (prefers-reduced-motion: reduce) {
       *, ::before, ::after { transition-duration: 0.001ms !important; }
       .sk-spinner { animation: none; border-color: var(--maroon); }
@@ -627,7 +674,7 @@
     }
   </style>
 </head>
-<body data-view="upload" data-tab="core">
+<body data-view="upload" data-tab="core" data-enter="page">
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">

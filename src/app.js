@@ -8,7 +8,7 @@ import { readXlsxRows } from './xlsx.js';
 import { KNOWN_COURSE_CATEGORIES } from './catalog-courses.js';
 import { renderApp, renderPrograms, renderDashboard, renderWhatIf, programTabs, catalogLabel, isMinor } from './app-render.js';
 import { buildTestCase, formatTestCase } from './test-case.js';
-import { initTilt, withSkeleton } from './motion.js';
+import { initEntrance, initTilt, initFolds, initHighlights, enterPage, slideTabLine, rollNumbers, highlight, withSkeleton } from './motion.js';
 import { coreCourseUses, programCourseUses, mergeUses } from './course-uses.js';
 import catalog25 from '../catalog/catalog-categories-25.json';
 import catalog24 from '../catalog/catalog-categories-24.json';
@@ -110,6 +110,7 @@ function setView(view) {
   document.body.dataset.view = view;
   window.scrollTo(0, 0);
   if (view === 'results') highlightToc();
+  enterPage();
 }
 
 // "Show grades": off until the student turns it on. index.html hides every
@@ -132,6 +133,7 @@ function setTab(tab) {
   // A tab that's gone (another record has fewer programs): back to Overview.
   if (!TABS.includes(tab)) tab = 'dashboard';
   const changed = document.body.dataset.tab !== tab;
+  const lineFrom = changed && document.querySelector('.view-tab[aria-selected="true"]')?.getBoundingClientRect();
   document.body.dataset.tab = tab;
   for (const t of TABS) {
     const on = t === tab;
@@ -142,7 +144,11 @@ function setTab(tab) {
   setPageTitle();
   // A different tab starts at the top of the page. Links that open a tab at a
   // requirement scroll to it after this.
-  if (changed && document.body.dataset.view === 'results') window.scrollTo(0, 0);
+  if (changed && document.body.dataset.view === 'results') {
+    window.scrollTo(0, 0);
+    slideTabLine(lineFrom, $('tab-' + tab));
+    enterPage();
+  }
   if (tab === 'core') highlightToc();
 }
 
@@ -460,7 +466,16 @@ function placeUseList(d) {
 function togglePlanned(code) {
   if (state.plannedCourses.has(code)) state.plannedCourses.delete(code);
   else state.plannedCourses.add(code);
+  const from = document.activeElement?.closest?.('.course')?.getBoundingClientRect().top ?? 0;
   update();
+  // The page was redrawn: find the same row (the nearest, if the course is
+  // listed twice), give its button the focus back, and mark it.
+  const rows = [...document.querySelectorAll('.course')].filter(row => row.getClientRects().length
+    && row.querySelector('.plan-toggle') && row.querySelector('.course-code')?.textContent.trim() === code);
+  const away = row => Math.abs(row.getBoundingClientRect().top - from);
+  const row = rows.sort((a, b) => away(a) - away(b))[0];
+  row?.querySelector('.plan-toggle').focus({ preventScroll: true });
+  highlight(row);
 }
 
 function renderWhatIfTab() {
@@ -473,6 +488,8 @@ function renderWhatIfTab() {
   const extra = added.map(name => ({ key: `added:${name}`, name, kind: typeOf(name) === 'Minor' || /\bMinor\b/.test(name) ? 'minor' : 'major',
     source: 'added', removed: false, group: { name, requirements: [] }, check: whatIfCheck(name) }));
   const inScenario = new Set([...current.filter(x => !x.removed), ...extra].map(x => x.name));
+  const metrics = () => [...$('whatif').querySelectorAll('.whatif-metric-value')];
+  const before = metrics().map(el => el.textContent);
   renderWhatIf($('whatif'), {
     hasInput: state.programs !== null,
     catalogLabel: cat.catalogYear ? catalogLabel({ catalogYear: cat.catalogYear }) : '',
@@ -500,6 +517,8 @@ function renderWhatIfTab() {
       return null;
     },
   });
+  // A changed scenario: its numbers run from the old ones to the new.
+  if (document.body.dataset.tab === 'whatif') metrics().forEach((el, i) => rollNumbers(el, before[i]));
 }
 
 // The summary block of the Core page and of each Major and Minor page, in that
@@ -528,6 +547,7 @@ async function showResults(work = async () => true) {
   });
   if (ok) {
     setTab('dashboard');
+    enterPage('record');
   } else {
     setView('upload');
   }
@@ -762,7 +782,10 @@ function init() {
   }
   $('clear-button').addEventListener('click', clearInput);
   $('clear-results').addEventListener('click', clearInput);
+  initEntrance();
   initTilt();
+  initFolds();
+  initHighlights();
   update();
 }
 
