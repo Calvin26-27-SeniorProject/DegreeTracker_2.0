@@ -170,7 +170,13 @@ function foldOnHeaderClick(root) {
 // "summary:<keyPrefix>:<status>").
 const SUMMARY_STATUS = [['todo', 'Not satisfied'], ['min', 'In progress'], ['optional', 'Check the catalog'], ['done', 'Satisfied']];
 export const summaryOpenByDefault = () => true;
+// A row's status that only repeats its group's heading; kept for screen readers.
+const SAME_AS_HEADING = { todo: ['Not yet', 'Not Satisfied'], min: ['In progress', 'In Progress'], optional: ['Check the catalog'], done: ['Complete', 'Satisfied'] };
 function statusSections(h, chips, keyPrefix, openLists = new Map(), onListToggle) {
+  for (const { status, node } of chips) {
+    const value = node.querySelector('.chip-value');
+    if (value && SAME_AS_HEADING[status]?.includes(value.textContent)) value.classList.add('visually-hidden');
+  }
   const shown = SUMMARY_STATUS.filter(([status]) => status !== 'optional' || chips.some(c => c.status === status));
   return h('div', { class: `summary-status cols-${shown.length}` }, shown.map(([status, label]) => {
     const mine = chips.filter(c => c.status === status);
@@ -311,14 +317,17 @@ export function renderApp(root, state) {
   function wording(instructions) {
     const sentences = classifyInstructions(instructions);
     if (sentences.length === 0) return null;
+    const noted = new Set(); // each note once per requirement, under the first sentence it's about
     return h('ul', { class: 'catalog-wording' }, sentences.map(s => {
       const kind = s.rule?.checked ? 'checked' : s.rule?.advice ? 'advice' : s.rule?.partial ? 'partial' : 'unchecked';
       const note = s.rule ? s.rule.note : 'This tool doesn\u2019t recognize this wording.';
+      const showNote = (kind === 'unchecked' || kind === 'partial') && !noted.has(note);
+      if (showNote) noted.add(note);
       return h('li', { class: 'sentence is-' + kind },
         h('span', { class: 'sentence-text' }, s.text),
         h('span', { class: 'sentence-check', title: kind === 'checked' ? 'This tool checks this' : note },
           { checked: 'Checked', advice: 'Advice', partial: 'Partly checked', unchecked: 'Not checked' }[kind]),
-        kind === 'unchecked' || kind === 'partial' ? h('span', { class: 'sentence-note' }, note) : null);
+        showNote ? h('span', { class: 'sentence-note' }, note) : null);
     }));
   }
 
@@ -747,6 +756,8 @@ export function renderApp(root, state) {
 
   const body = [];
   body.push(historyNotice(), mismatches(), warnings(), summary(), assumptions(), scheduleNote());
+  // Where the summary ends and the requirements themselves begin.
+  if (analysis) body.push(h('h2', { class: 'details-title' }, 'Requirements in detail'));
   for (const cat of catalog.categories) {
     if (cat.type === 'section-header') {
       body.push(h('section', { class: 'req-section', id: cat.slug, dataset: { coreIndex: cat.coreIndex } },
@@ -1106,6 +1117,9 @@ export function renderPrograms(root, state) {
     });
   }
 
+  // Where a program's summary ends and its requirements begin, as on Core.
+  const detailsTitle = () => h('h2', { class: 'details-title' }, 'Requirements in detail');
+
   function workdayOnly(g) {
     const p = programProgress(g);
     return [h('section', { class: 'summary', 'aria-label': `${g.name || 'Requirements'} summary`, dataset: { program: g.name || 'Major and other requirements' } },
@@ -1119,6 +1133,7 @@ export function renderPrograms(root, state) {
           node: h('a', { href: '#' + slug(g, i), class: 'summary-chip status-' + cls },
             h('span', { class: 'chip-name' }, r.name), h('span', { class: 'chip-value' }, r.status || '')) };
       }), `${idPrefix}-${groups.indexOf(g)}`, openLists, onListToggle)),
+    whatIf ? null : detailsTitle(),
     h('section', { class: 'req-section' },
       h('h2', { class: 'req-section-title' }, g.name || 'From your Academic Progress'),
       workdayCards(g))];
@@ -1289,7 +1304,7 @@ export function renderPrograms(root, state) {
     const workday = h('details', { class: 'course-options program-workday' },
       h('summary', {}, 'Workday’s listing for this program'),
       workdayCards(g));
-    return [summaryBox, ...sections, unchecked, whatIf ? null : workday];
+    return [summaryBox, whatIf ? null : detailsTitle(), ...sections, unchecked, whatIf ? null : workday];
   }
 
   // In What if, a program shows its summary; the requirement cards below it

@@ -10,11 +10,11 @@
   <style>
     /* =====================================================================
        Degree Tracker: "The Transcript".
-       An official record on good paper: white page, ruled lines instead of
-       cards, Crimson Pro headings, Atkinson Hyperlegible text, Calvin maroon.
+       An official record on good paper: Crimson Pro headings, Atkinson
+       Hyperlegible text, Calvin maroon. Page 1 is white with ruled lines; on
+       page 2 each level is its own white panel on grey (see Levels).
        Page 1 (upload) and page 2 (results) share one header; on page 2 it
        also holds the pages (tabs), which move to a bottom bar on phones.
-       One effect only: the Overview's "All requirements" card tilts.
        Sizes: 14, 16, 20, 24, 32, 44. Spacing: multiples of 4. Radius: 4, 8.
        ===================================================================== */
     @font-face { font-family: "Crimson Pro"; src: url(./fonts/crimson-pro-latin.woff2) format("woff2"); font-weight: 200 900; font-display: swap; }
@@ -27,6 +27,7 @@
       --gold-ink: #7A5600;
       --paper: #FFFFFF;
       --tint: #F7F4F0;
+      --canvas: #F1EEEC;
       --ink: #241A1C;
       --muted: #6B5F5C;
       --line: #E6DFD8;
@@ -287,8 +288,8 @@
     .donut .donut-progress { stroke: var(--min); }
     .donut .donut-remaining { stroke: var(--line); }
     .donut-value { font: 600 34px/1 var(--display); fill: var(--ink); }
-    .dash-grid { margin-top: 24px; }
-    .dash-card { position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 20px; align-items: baseline; padding: 20px 0; border-bottom: 1px solid var(--line);
+    .dash-grid { display: grid; gap: 12px; margin-top: 24px; }
+    .dash-card { position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 20px; align-items: baseline; padding: 20px 24px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px;
       grid-template-areas: "ring title" "ring count" "ring sub" "ring source" "ring open"; }
     .dash-card > h3 { grid-area: title; font-size: 24px; line-height: 28px; }
     .dash-card > .donut { grid-area: ring; width: 64px; height: 64px; align-self: start; }
@@ -303,7 +304,7 @@
     .dash-card:has(.dash-open):hover h3 { color: var(--maroon); }
     .dash-card.is-empty { display: block; }
     /* The one bright thing on the page, and the one that moves. */
-    .dash-card.is-overall { grid-template-columns: 136px minmax(0, 1fr); column-gap: 32px; align-content: center; padding: 32px; margin-bottom: 12px; color: #fff; background: var(--maroon); border: 0; border-radius: 8px;
+    .dash-card.is-overall { grid-template-columns: 136px minmax(0, 1fr); column-gap: 32px; align-content: center; padding: 32px; color: #fff; background: var(--maroon); border: 0; border-radius: 8px;
       grid-template-areas: "ring title" "ring count" "ring sub" "ring source"; }
     .dash-card.is-overall > .donut { width: 136px; height: 136px; align-self: center; }
     .dash-card.is-overall > h3 { font-size: 32px; line-height: 36px; margin-bottom: 4px; }
@@ -329,22 +330,22 @@
     .overview-title { margin-top: 48px; font-size: 32px; line-height: 36px; font-weight: 500; }
 
     /* Overview and What if panels: fold to a line. */
-    .overview-blocks { margin-top: 12px; padding-top: 2px; }
+    .overview-blocks { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 16px; }
     /* The maroon rules: a background, so motion can draw them left to right. */
-    :is(.steps, .overview-blocks) { background: linear-gradient(var(--maroon), var(--maroon)) 0 0 / 100% 2px no-repeat; }
-    .overview-block { border-bottom: 1px solid var(--line); }
-    .overview-block-header { display: flex; align-items: center; gap: 4px 16px; padding: 12px 0; cursor: pointer; }
+    .steps { background: linear-gradient(var(--maroon), var(--maroon)) 0 0 / 100% 2px no-repeat; }
+    .overview-block { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; }
+    .overview-block-header { display: flex; align-items: center; gap: 4px 16px; padding: 12px 24px; cursor: pointer; }
     .overview-block-header h3 { flex: 1 1 auto; min-width: 0; font-size: 24px; line-height: 28px; }
     .overview-block-kind, .overview-block-tally { flex: none; font-size: 14px; color: var(--muted); }
-    .overview-block-left { margin: -8px 0 0; padding: 0 56px 16px 0; color: var(--muted); }
+    .overview-block-left { margin: -8px 0 0; padding: 0 72px 16px 24px; color: var(--muted); }
     .overview-block-left strong { color: var(--ink); }
     .overview-block.is-collapsed .overview-block-body, .overview-block:not(.is-collapsed) .overview-block-left { display: none; }
-    .overview-block-body { padding: 0 0 24px; }
-    .overview-block-body .summary { margin: 0; padding: 0; border: 0; }
+    .overview-block-body { padding: 20px 24px 24px; border-top: 1px solid var(--line); }
+    .overview-block-body .summary { margin: 0; padding: 0; border: 0; background: none; }
     @media (max-width: 899.98px) { .overview-block-tally { display: none; } }
 
     /* ---------- What if ---------- */
-    .whatif-bar { margin-top: 32px; padding: 24px; background: var(--tint); border-radius: 8px; }
+    .whatif-bar { margin-top: 32px; padding: 24px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; }
     .whatif-bar h2 { font-size: 24px; line-height: 28px; }
     .whatif-chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; }
     .whatif-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 4px 4px 16px; background: var(--paper); border: 1px solid var(--line-strong); border-radius: 4px; }
@@ -379,26 +380,39 @@
     .whatif-badge.is-estimate { color: var(--gold-ink); }
     .whatif-badge.is-workday { color: var(--min); }
 
-    /* ---------- Summaries: a ruled checklist, one row per requirement ---------- */
-    .summary { margin-top: 32px; }
+    /* ---------- Levels ----------
+       Page 2 is a grey canvas; everything on it is a white panel, so where one
+       thing ends and the next begins shows without reading: the summary panel,
+       then a card per requirement (its header in its status's color), and in a
+       card the course list in a box of its own. */
+    body[data-view="results"] { background: var(--canvas); }
+    .details-title { margin-top: 56px; font-size: 32px; line-height: 36px; font-weight: 500; }
+    .details-title + .req-section { margin-top: 24px; }
+
+    /* ---------- Summaries: a panel with a box per status, one row per requirement ---------- */
+    .summary { margin-top: 24px; padding: 24px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; }
     .summary h2 { font-size: 24px; line-height: 28px; }
     .summary-sub { margin: 4px 0 0; color: var(--muted); max-width: 72ch; }
     .summary-plan { margin: 8px 0 0; color: var(--plan); font-weight: 700; }
     .summary-group { margin-top: 32px; }
     .summary-group h3 { margin-bottom: 8px; font-size: 20px; line-height: 24px; }
-    .summary-status-group { margin-top: 20px; }
-    .summary-status-header { min-height: 40px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--ink); cursor: pointer; }
+    .summary-status-group { margin-top: 16px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+    .summary-status-header { min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 16px; background: var(--tint); cursor: pointer; }
+    .status-done > .summary-status-header { background: var(--done-bg); }
+    .status-min > .summary-status-header { background: var(--min-bg); }
+    .status-optional > .summary-status-header { background: var(--plan-bg); }
     .summary-status-header h3 { flex: 1 1 auto; font-size: 20px; line-height: 24px; }
     .summary-status-group.status-done h3 { color: var(--done); }
     .summary-status-group.status-min h3 { color: var(--min); }
     .summary-status-group.status-optional h3 { color: var(--gold-ink); }
     .summary-status-count { font: 400 16px/24px var(--font); color: var(--muted); }
     .summary-status-group.is-collapsed > .summary-chips { display: none; }
-    .summary-empty { margin: 8px 0 0; color: var(--muted); }
+    .summary-empty { margin: 0; padding: 12px 16px; color: var(--muted); }
     .summary-chips { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); column-gap: 40px; }
-    .summary-chips > li { border-bottom: 1px solid var(--line); }
+    .summary-status-group > .summary-chips { padding: 0 16px; }
+    .summary-chips > li { border-bottom: 1px solid var(--line); margin-bottom: -1px; }
     /* A row: status icon, name, status, chevron. */
-    .summary-chip { display: grid; grid-template-columns: 20px minmax(min-content, 1fr) auto 16px; grid-template-areas: "icon name value chev" "icon room room chev"; grid-template-rows: 1fr auto; align-items: center; column-gap: 12px; min-height: 48px; height: 100%; padding: 10px 0; color: var(--ink); text-decoration: none; }
+    .summary-chip { position: relative; display: grid; grid-template-columns: 20px minmax(min-content, 1fr) auto 16px; grid-template-areas: "icon name value chev" "icon room room chev"; grid-template-rows: 1fr auto; align-items: center; column-gap: 12px; min-height: 48px; height: 100%; padding: 10px 0; color: var(--ink); text-decoration: none; }
     .summary-chip:hover .chip-name { color: var(--maroon); text-decoration: underline; text-underline-offset: 3px; }
     .summary-chip::before { grid-area: icon; }
     .summary-chip::after { grid-area: chev; --i: var(--i-chevron-right); width: 16px; height: 16px; color: var(--line-strong); }
@@ -430,10 +444,11 @@
     .ku-opportunities .ku-opp-full { margin-top: 8px; color: var(--muted); }
 
     /* ---------- Callouts and the developer test case ---------- */
-    .callout { margin-top: 24px; padding: 20px 24px; background: var(--tint); border-radius: 8px; }
+    .callout { margin-top: 24px; padding: 20px 24px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; }
     .callout h2 { font-size: 20px; line-height: 24px; margin-bottom: 8px; }
     .callout li + li { margin-top: 4px; }
     .callout-warn, .callout-mismatch { background: var(--warn-bg); }
+    .callout-warn { border-color: #F0CFC9; }
     .callout-mismatch { border: 2px solid var(--warn); }
     .callout-warn h2, .callout-mismatch h2 { color: var(--warn); }
     .callout-mismatch .callout-body > p { margin: 0 0 12px; }
@@ -466,18 +481,24 @@
     .req-section-title { padding-bottom: 10px; background: linear-gradient(var(--maroon), var(--maroon)) 0 100% / 100% 2px no-repeat; font-size: 32px; line-height: 36px; font-weight: 500; color: var(--maroon); }
     .req-section > .catalog-wording { margin: 12px 0 4px; }
     .program-section { margin: 24px 0 0; color: var(--muted); }
-    .req { position: relative; padding: 20px 0; border-bottom: 1px solid var(--line); }
+    .req { position: relative; margin-top: 16px; padding-bottom: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; }
+    .req.is-collapsed { padding-bottom: 0; }
+    .req > :not(.req-header) { margin-left: 24px; margin-right: 24px; }
     .req.is-collapsed > :not(.req-header) { display: none; }
-    .req-header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding-right: 48px; }
-    .req-name { flex: 1 1 auto; font-size: 24px; line-height: 28px; }
+    .req-header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 56px; padding: 12px 64px 12px 24px; background: var(--tint); border-bottom: 1px solid var(--line); border-radius: 7px 7px 0 0; }
+    .req.is-collapsed > .req-header { border-bottom: 0; border-radius: 7px; }
+    .req.status-done > .req-header { background: var(--done-bg); }
+    .req.status-min > .req-header { background: var(--min-bg); }
+    .req-name { flex: 1 1 auto; font-size: 20px; line-height: 24px; }
     .tag-label { font-size: 14px; color: var(--muted); }
     /* Fold buttons, wherever they are: a chevron that turns. */
     .req-collapse { flex: none; margin-right: -10px; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; color: var(--muted); background: none; border: 0; border-radius: 4px; cursor: pointer; }
-    .req > .req-header .req-collapse { position: absolute; top: 14px; right: 0; }
+    .req > .req-header .req-collapse { position: absolute; top: 8px; right: 20px; }
     .req-collapse:hover { background: var(--tint); color: var(--ink); }
     .req-collapse::before { --i: var(--i-chevron-down); }
     .is-collapsed > header .req-collapse::before { transform: rotate(-90deg); }
-    .status-pill { display: inline-flex; align-items: center; gap: 8px; color: var(--status-color, var(--muted)); }
+    .status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 6px; font-size: 14px; line-height: 20px; font-weight: 700; color: var(--status-color, var(--muted)); background: var(--paper); border: 1px solid; border-radius: 4px; }
+    .status-pill::before { width: 16px; height: 16px; }
     .status-pill.status-todo { color: var(--muted); }
 
     /* Catalog wording: the catalog's own words, each sentence saying whether
@@ -498,6 +519,7 @@
     .extra-courses ul { margin: 0; padding-left: 20px; }
     .extra-course[data-provenance="assumed"] { color: var(--warn); }
     .program-workday { margin-top: 40px; }
+    .whatif-details .req-section { margin-top: 24px; }
 
     /* ---------- Course lists ---------- */
     .course-options { margin-top: 12px; }
@@ -507,8 +529,8 @@
     :is(.course-options, .offered, .test-case, .bug-report) > summary::before { --i: var(--i-chevron-right); width: 16px; height: 16px; }
     :is(.course-options, .offered, .test-case, .bug-report)[open] > summary::before { transform: rotate(90deg); }
     :is(.course-options, .offered, .test-case, .bug-report) > summary:hover { text-decoration: underline; text-underline-offset: 3px; }
-    .course-list { list-style: none; margin: 12px 0 0; padding: 0; border-top: 1px solid var(--line); }
-    .course { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+    .course-list { list-style: none; margin: 12px 0 0; padding: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+    .course { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
     .course-list > :last-child { border-bottom: 0; }
     .course-code { flex: none; min-width: 88px; font-weight: 700; white-space: nowrap; }
     .course-title { flex: 1 1 200px; min-width: 0; }
@@ -518,8 +540,8 @@
     .course.is-excluded { background: var(--warn-bg); }
     .course.is-maxed { color: var(--muted); }
     .course.is-lab { padding-left: 40px; }
-    .course-heading { display: flex; align-items: baseline; gap: 12px; padding: 16px 12px 4px; font-weight: 700; border-bottom: 1px solid var(--line); }
-    .course-connector { padding: 4px 12px; font-size: 14px; line-height: 20px; color: var(--muted); border-bottom: 1px solid var(--line); background: var(--tint); }
+    .course-heading { display: flex; align-items: baseline; gap: 12px; padding: 8px 16px; background: var(--tint); font-weight: 700; border-bottom: 1px solid var(--line); }
+    .course-connector { padding: 4px 16px; font-size: 14px; line-height: 20px; color: var(--muted); border-bottom: 1px solid var(--line); background: var(--tint); }
     .chip { white-space: nowrap; font-weight: 400; color: var(--muted); }
     .course-heading .chip { font-size: 14px; }
     .chip-taken { color: var(--done); }
@@ -552,7 +574,7 @@
     /* ---------- Your courses table ---------- */
     .transcript { margin-top: 56px; }
     .transcript h2 { font-size: 32px; line-height: 36px; font-weight: 500; color: var(--maroon); margin-bottom: 8px; }
-    .table-wrap { overflow-x: auto; }
+    .table-wrap { overflow-x: auto; padding: 8px 24px 0; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; }
     table { width: 100%; border-collapse: collapse; }
     th, td { text-align: left; padding: 10px 16px 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
     th { border-bottom: 2px solid var(--maroon); }
@@ -575,7 +597,8 @@
     .toc-status::before { width: 16px; height: 16px; }
     .toc-toggle { display: none; }
     @media (min-width: 1200px) {
-      body[data-tab="core"] #results-view.layout { display: grid; grid-template-columns: minmax(0, 1fr) 256px; gap: 48px; }
+      .toc { margin-top: 8px; padding: 16px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; }
+      body[data-tab="core"] #results-view.layout { display: grid; grid-template-columns: minmax(0, 1fr) 272px; gap: 32px; }
       .toc { scrollbar-width: thin; position: sticky; top: 76px; align-self: start; max-height: calc(100vh - 96px); overflow-y: auto; }
     }
     @media (max-width: 1199.98px) {
@@ -596,7 +619,7 @@
     @keyframes spin { to { transform: rotate(360deg); } }
     .sk-tabs { display: none; }
     .sk-grid { margin-top: 24px; }
-    .sk-card, .sk-block { display: grid; gap: 12px 24px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+    .sk-card, .sk-block { display: grid; gap: 12px 24px; margin-top: 12px; padding: 20px 24px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; }
     .sk-card { grid-template-columns: 64px 1fr; }
     .sk-card .sk-circle { grid-row: span 3; width: 64px; height: 64px; border-radius: 50%; }
     .sk-line { width: 70%; }
@@ -615,15 +638,24 @@
       .dash-card.is-overall > .donut { width: 80px; height: 80px; align-self: start; }
       .dash-card.is-overall > h3 { font-size: 24px; line-height: 28px; }
       .dash-card.is-overall .dash-count { font-size: 16px; line-height: 24px; }
-      .overview-block-header { gap: 4px 12px; }
-      .overview-block-left { padding-right: 0; }
-      .course { padding: 12px 8px; }
+      .summary { padding: 16px 12px 12px; }
+      .dash-card:not(.is-overall) { padding: 16px; }
+      .overview-block-header { gap: 4px 12px; padding: 12px 16px; }
+      .overview-block-left { padding: 0 16px 16px; }
+      .overview-block-body { padding: 16px; }
+      .req-header { padding: 12px 56px 12px 12px; }
+      .req > .req-header .req-collapse { right: 12px; }
+      .req > :not(.req-header) { margin-left: 12px; margin-right: 12px; }
+      .summary-status-header { padding: 0 12px; }
+      .summary-status-group > .summary-chips { padding: 0 12px; }
+      .table-wrap { padding: 8px 16px 0; }
+      .course { padding: 12px; }
       .course-code { min-width: 0; }
       /* Code and title on one line; hours, what else it's listed for, and + Plan under them. */
       .course-title { flex-basis: calc(100% - 104px); }
       .plan-toggle { min-height: 40px; }
       .also-chips { flex-wrap: nowrap; }
-      .use-chip { flex: 0 1 auto; min-width: 0; }
+      .use-chip { flex: 0 1 auto; min-width: 0; white-space: normal; }
       .whatif-metrics { display: block; border-top: 1px solid var(--line); }
       .whatif-metric { grid-template-columns: 112px minmax(0, 1fr); align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
       .whatif-metric-value { grid-row: 1 / span 2; font-size: 32px; line-height: 36px; }
@@ -644,7 +676,8 @@
       .view-tab { padding: 0 4px; }
       .whatif-chip { padding-left: 12px; }
       .whatif-program .overview-block-header { column-gap: 8px; }
-      .whatif-program .overview-block-header h3 { font-size: 20px; line-height: 24px; }
+      .dash-card:not(.is-overall) > h3, .overview-block-header h3 { font-size: 20px; line-height: 24px; overflow-wrap: anywhere; }
+      .dash-card:not(.is-overall) { column-gap: 12px; }
     }
     /* ---------- Motion ----------
        Each movement answers something the student did; motion.js runs the ones
@@ -681,7 +714,7 @@
       .sk { animation: reading 1.2s ease-in-out infinite; }
       /* The maroon rules draw as they scroll in (where the browser can). */
       @supports (animation-timeline: view()) {
-        :is(.steps, .overview-blocks, .req-section-title) { animation: draw-rule linear backwards; animation-timeline: view(); animation-range: entry 0px entry 96px; }
+        :is(.steps, .req-section-title) { animation: draw-rule linear backwards; animation-timeline: view(); animation-range: entry 0px entry 96px; }
         .export-ring { animation: ring-in linear backwards; animation-timeline: view(); animation-range: entry 40px entry 200px; }
       }
     }
